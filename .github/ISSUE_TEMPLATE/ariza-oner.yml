@@ -1,0 +1,36 @@
+name: Arıza öner
+description: Rehbere yeni bir belirti ve neden ekle. Kod bilgisi gerekmez.
+title: "Arıza: "
+body:
+  - type: markdown
+    attributes:
+      value: "**Plaka, şasi, müşteri adı, müşteri cümlesi ya da şirket belgesi yazma.** Bu form herkese açıktır."
+  - type: input
+    id: belirti
+    attributes: {label: Belirti, placeholder: Frende titreme}
+    validations: {required: true}
+  - type: dropdown
+    id: kosul
+    attributes:
+      label: Ne zaman oluyor?
+      multiple: true
+      options: [Her zaman, Frenlerken, Soğukken, Sıcakken, Düşük hızda, Yüksek hızda, Virajda, Tümsekte]
+    validations: {required: true}
+  - type: textarea
+    id: neden
+    attributes: {label: Mekanik neden, description: "Parçada fiziksel olarak ne oluyor?"}
+    validations: {required: true}
+  - type: textarea
+    id: kontrol
+    attributes: {label: "Nasıl kontrol edilir?", description: "Hangi aletle, neyi ölçersin?"}
+    validations: {required: true}
+  - type: input
+    id: kaynak
+    attributes: {label: Kaynak, description: "Kitap, herkese açık link ya da kendi deneyimin"}
+  - type: checkboxes
+    id: gizlilik
+    attributes:
+      label: Gizlilik
+      options:
+        - label: Kişisel veri ya da şirket belgesi paylaşmadım.
+          required: true
