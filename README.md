@@ -74,6 +74,11 @@ Bearing, spring and bolt calculations are checked against worked examples in *Sh
 
 You don't need to code: use the "Suggest a fault" form under Issues. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Contact
+
+- Email: [batuhanodabasoglu@gmail.com](mailto:batuhanodabasoglu@gmail.com)
+- Website: [batuhanodabasoglu.com](https://batuhanodabasoglu.com)
+
 ## License
 
 MIT
