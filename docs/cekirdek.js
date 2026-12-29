@@ -1,7 +1,7 @@
-// Saf hesaplar: tarayıcı ve Node testleri aynı dosyayı kullanır.
-export const G = 500; // dökme demir disk özgül ısısı, J/kgK (yaklaşık)
+// Pure calculations, shared by the browser and the Node tests.
+export const G = 500; // specific heat of a cast iron disc, J/kgK (approx.)
 
-/** Belirtiye göre olası nedenler. Arıza koduna, sonra koşula uyan öne gelir. */
+/** Likely causes for a symptom. Fault code matches come first, then condition matches. */
 export function nedenler(mekanik, sistem, belirti, kosul, oncelik = "") {
   return (mekanik[sistem]?.[belirti] ?? []).map((n) => ({ ...n, uyuyor: n.kosul.includes(kosul), koddan: n.ad === oncelik }))
     .sort((a, b) => b.koddan - a.koddan || b.uyuyor - a.uyuyor);
@@ -9,12 +9,12 @@ export function nedenler(mekanik, sistem, belirti, kosul, oncelik = "") {
 
 export const hesaplar = {
   teker: ({ hiz, yaricap }) => hiz / 3.6 / (2 * Math.PI * yaricap),                      // Hz
-  fren({ hiz, kutle, disk }) {                                                           // %70 ön, iki ön disk, soğuma yok
+  fren({ hiz, kutle, disk }) {                                                           // 70% front, two front discs, no cooling
     const enerji = 0.5 * kutle * (hiz / 3.6) ** 2;
     return { kj: enerji / 1000, derece: (0.7 * enerji) / 2 / (disk * G) };
   },
   balans: ({ hiz, yaricap, gram, jant }) => (gram / 1000) * jant * (hiz / 3.6 / yaricap) ** 2, // N
-  rulman: ({ c, p, devir }) => ((c / p) ** 3 * 1e6) / (60 * devir),                       // saat, bilyalı, %90 güvenilirlik
+  rulman: ({ c, p, devir }) => ((c / p) ** 3 * 1e6) / (60 * devir),                       // hours, ball bearing, 90% reliability
   civata: ({ tork, cap, k }) => tork / (k * cap),                                        // Nm, mm -> kN
   yay({ kuvvet, ortcap, tel }) {                                                         // N, mm -> MPa
     const C = ortcap / tel, KB = (4 * C + 2) / (4 * C - 3);
@@ -22,7 +22,7 @@ export const hesaplar = {
   },
 };
 
-/** ornek: [{t: saniye, x, y, z}] -> en güçlü titreşim frekansı. */
+/** ornek: [{t: seconds, x, y, z}] -> strongest vibration frequency. */
 export function titresim(ornek, enAz = 4) {
   const n = ornek.length, sure = n ? ornek[n - 1].t - ornek[0].t : 0;
   if (n < 64 || sure < 4) return { hata: "Ölçüm çok kısa" };
@@ -30,7 +30,7 @@ export function titresim(ornek, enAz = 4) {
   if (ust < enAz + 2) return { hata: "Sensör çok yavaş" };
   const seri = ["x", "y", "z"].map((e) => {
     let j = 0;
-    const s = Array.from({ length: n }, (_, i) => {                                      // eşit aralığa getir
+    const s = Array.from({ length: n }, (_, i) => {                                      // resample evenly
       const t = ornek[0].t + i / fs;
       while (j < n - 2 && ornek[j + 1].t < t) j++;
       const a = ornek[j], b = ornek[j + 1];
@@ -55,7 +55,7 @@ export function titresim(ornek, enAz = 4) {
   return { hz: (k0 + m + kayma) * df, belirgin: guc[m] / orta > 25, ust, fs, izgara: guc.map((g, i) => ({ hz: (k0 + i) * df, g })) };
 }
 
-/** Ölçülen frekansı dönen parçalarla karşılaştırır. Birden fazla eşleşme olabilir. */
+/** Compares the measured frequency with rotating parts. More than one may match. */
 export function esle(hz, { hiz = 0, devir = 0, yaricap = 0.32, oran = 0 }, ust = Infinity, pay = 0.06) {
   const t = hiz > 0 ? hesaplar.teker({ hiz, yaricap }) : 0;
   return [
@@ -68,7 +68,7 @@ export function esle(hz, { hiz = 0, devir = 0, yaricap = 0.32, oran = 0 }, ust =
     .map((a) => ({ ...a, uyuyor: a.gorunur && a.fark <= pay })).sort((a, b) => a.fark - b.fark);
 }
 
-/** Canlı veride göze çarpanlar. Eşikler geneldir; aracın kendi değeri farklı olabilir. */
+/** Notable live values. Thresholds are generic; a given car may differ. */
 export function canliYorum({ sicaklik, gerilim, devir }) {
   const y = [];
   if (sicaklik >= 112) y.push({ ad: "Motor çok sıcak olabilir", sistem: "Motor soğutma", belirti: "Hararet" });

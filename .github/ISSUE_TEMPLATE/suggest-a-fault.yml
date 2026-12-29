@@ -1,0 +1,36 @@
+name: Suggest a fault
+description: Add a symptom and its cause to the guide. No coding needed.
+title: "Fault: "
+body:
+  - type: markdown
+    attributes:
+      value: "**Do not include number plates, VINs, customer names, customer quotes or company documents.** This form is public."
+  - type: input
+    id: symptom
+    attributes: {label: Symptom, placeholder: Vibration while braking}
+    validations: {required: true}
+  - type: dropdown
+    id: condition
+    attributes:
+      label: "When does it happen?"
+      multiple: true
+      options: [Always, While braking, When cold, When hot, At low speed, At high speed, In corners, Over bumps]
+    validations: {required: true}
+  - type: textarea
+    id: cause
+    attributes: {label: Mechanical cause, description: "What physically happens in the part?"}
+    validations: {required: true}
+  - type: textarea
+    id: check
+    attributes: {label: "How do you check it?", description: "What do you measure, and with which tool?"}
+    validations: {required: true}
+  - type: input
+    id: source
+    attributes: {label: Source, description: "A book, a public link or your own experience"}
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I have not shared personal data or company documents.
+          required: true

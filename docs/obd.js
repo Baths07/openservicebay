@@ -1,9 +1,9 @@
-// ELM327 uyumlu OBD-II okuyucu. YALNIZCA OKUR: kod silme (04), test (08) ve şasi numarası (09) komutları gönderilemez.
+// ELM327 compatible OBD-II reader. READ-ONLY: clear codes (04), control tests (08) and VIN (09) cannot be sent.
 export const IZINLI = /^(ATZ|ATE0|ATL0|ATS0|ATH0|ATSP0|ATDPN|0100|0104|0105|010C|010D|0142|03|07)$/;
 const HATA = /NO ?DATA|UNABLE|ERROR|STOPPED|\?/;
 const satirlar = (m) => m.toUpperCase().split(/[\r\n]+/).map((s) => s.replace(/\s/g, "").replace(/^SEARCHING\.*/, "")).filter(Boolean);
 
-/** "41 0C 1A F8" -> [0x1A, 0xF8]; cevap yoksa null */
+/** "41 0C 1A F8" -> [0x1A, 0xF8]; null when there is no answer */
 export function veri(metin, pid, adet) {
   for (const s of satirlar(metin)) {
     const i = s.indexOf("41" + pid);
@@ -15,7 +15,7 @@ export function veri(metin, pid, adet) {
   return null;
 }
 
-/** Arıza kodları. can: CAN protokolünde ilk bayt kod sayısıdır. */
+/** Fault codes. can: on CAN the first byte is the number of codes. */
 export function kodlar(metin, can, mod = "03") {
   if (HATA.test(metin.toUpperCase())) return [];
   const bas = mod === "07" ? "47" : "43", mesaj = [];
@@ -66,17 +66,17 @@ export class Elm {
   kapat() { return this.hat.kapat(); }
 }
 
-/** USB ya da bilgisayara eşlenmiş klasik Bluetooth (Chrome, Edge) */
+/** USB, or classic Bluetooth paired with the computer (Chrome, Edge) */
 export async function seriHat(hiz) {
   const port = await navigator.serial.requestPort();
   await port.open({ baudRate: hiz });
   const oku = port.readable.getReader(), yaz = port.writable.getWriter(), kod = new TextDecoder();
   let al = () => {};
-  const dongu = (async () => { try { for (;;) { const { value, done } = await oku.read(); if (done) break; al(kod.decode(value, { stream: true })); } } catch { /* bağlantı koptu */ } })();
+  const dongu = (async () => { try { for (;;) { const { value, done } = await oku.read(); if (done) break; al(kod.decode(value, { stream: true })); } } catch { /* connection lost */ } })();
   return { alinca: (f) => (al = f), yaz: (s) => yaz.write(new TextEncoder().encode(s)), async kapat() { await oku.cancel().catch(() => {}); await dongu; oku.releaseLock(); await yaz.close().catch(() => {}); await port.close().catch(() => {}); } };
 }
 
-/** Bluetooth LE adaptör (Android ve bilgisayarda Chrome). iPhone desteklemez. */
+/** Bluetooth LE adapter (Chrome on Android or desktop). Not supported on iPhone. */
 export async function bleHat() {
   const servisler = [0xfff0, 0xffe0, 0x18f0, "e7810a71-73ae-499d-8c15-faa9aef0c3f2", "49535343-fe7d-4ae5-8fa9-9fafd205e455"];
   const cihaz = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: servisler });
@@ -96,7 +96,7 @@ export async function bleHat() {
   return { alinca: (f) => (al = f), async yaz(s) { const b = new TextEncoder().encode(s); for (let i = 0; i < b.length; i += 20) await (yaz.properties.write ? yaz.writeValueWithResponse(b.slice(i, i + 20)) : yaz.writeValueWithoutResponse(b.slice(i, i + 20))); }, async kapat() { gatt.disconnect(); } };
 }
 
-/** Cihaz olmadan denemek için: 100 km/sa giden, iki arıza kodu olan sahte araç. */
+/** Simulated car for trying without a device: 100 km/h, two fault codes. */
 export function sahteHat() {
   let al = () => {};
   const x = (n, u = 2) => Math.round(n).toString(16).toUpperCase().padStart(u, "0"), b = Date.now();
@@ -108,7 +108,7 @@ export function sahteHat() {
   } };
 }
 
-/** Sahte telefon ölçümü: verilen frekansta titreşim ve gürültü. */
+/** Simulated phone measurement: vibration at a given frequency plus noise. */
 export function sahteTitresim(hz, sure = 8, fs = 60) {
   return Array.from({ length: Math.round(sure * fs) }, (_, i) => { const t = i / fs, g = () => (Math.random() - 0.5) * 0.3; return { t, x: g(), y: 0.35 * Math.sin(2 * Math.PI * hz * t) + g(), z: 9.81 + 0.15 * Math.sin(2 * Math.PI * hz * t + 1) + g() }; });
 }

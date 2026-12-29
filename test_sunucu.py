@@ -38,61 +38,61 @@ class ServisTesti(unittest.TestCase):
         with sunucu.bagla() as c:
             return c.execute("SELECT COUNT(*) FROM kayit").fetchone()[0]
 
-    def test_sayfa_acilir(self):
+    def test_page_opens(self):
         kod, govde = self.iste("/")
         self.assertEqual(kod, 200)
         self.assertIn("Servis Hafızası", govde)
 
-    def test_kaydet_ve_geri_al(self):
+    def test_save_and_undo(self):
         once = self.sayi()
         kod, govde = self.iste("/api/ekle", self.DOGRU)
         self.assertEqual((kod, self.sayi()), (200, once + 1))
         self.iste("/api/geri", json.loads(govde))
         self.assertEqual(self.sayi(), once)
 
-    def test_serbest_yazi_ve_kimlik_reddedilir(self):
+    def test_free_text_and_identity_rejected(self):
         once = self.sayi()
         for bozuk in ({"bulgu": "Müşteri aradı"}, {"segment": "06 ABC 123"}, {"kosul": "' OR 1=1 --"}, {"plaka": "06 ABC 123"}, {"not": "x"}, {"kalis": "nan"}, {"kalis": -1}, {"sistem": ["Fren"]}):
             self.assertEqual(self.iste("/api/ekle", {**self.DOGRU, **bozuk})[0], 400, bozuk)
         self.assertEqual(self.sayi(), once)
 
-    def test_veritabani_da_reddeder(self):
+    def test_database_rejects_too(self):
         with sunucu.bagla() as c, self.assertRaises(sunucu.sqlite3.IntegrityError):
             sunucu.ekle(c, {**self.DOGRU, "segment": "06 ABC 123"}, "2026-01")
 
-    def test_tabloda_kimlik_alani_yok(self):
+    def test_no_identity_columns(self):
         with sunucu.bagla() as c:
             alan = {x["name"] for x in c.execute("PRAGMA table_info(kayit)")}
         self.assertEqual(alan, {"id", "ay", "segment", "km", "kosul", "bekleme", "sistem", "belirti", "bulgu", "kalis", "calisma"})
 
-    def test_kucuk_grup_gizlenir(self):
+    def test_small_groups_hidden(self):
         self.assertIsNone(sunucu.yuvarla(4))
         self.assertEqual([sunucu.yuvarla(n) for n in (5, 7, 8, 12, 13)], [5, 5, 10, 10, 15])
         r = json.loads(self.iste("/api/ozet", {})[1])
         self.assertTrue(all(x["n"] % 5 == 0 for a in ("bulgu", "segment", "bekleme") for x in r[a]["satir"]))
         self.assertEqual(json.loads(self.iste("/api/ozet", {"sistem": "yok"})[1]), {"n": None})
 
-    def test_eski_kayit_silinir(self):
+    def test_old_records_deleted(self):
         with sunucu.bagla() as c, c:
             sunucu.ekle(c, self.DOGRU, sunucu.ay_once(25))
         once = self.sayi()
         sunucu.kur()
         self.assertEqual(self.sayi(), once - 1)
 
-    def test_rehber_tutarli(self):
+    def test_guide_consistent(self):
         for s, b in sunucu.MEKANIK.items():
             for ad, l in b.items():
                 for n in l:
                     self.assertTrue(n["neden"] and n["kontrol"] and n["kaynak"], (s, ad))
                     self.assertLessEqual(set(n["kosul"]), set(sunucu.KOSUL), (s, ad))
 
-    def test_dosyalar_ve_sinir(self):
+    def test_only_listed_files_served(self):
         for yol in sunucu.DOSYA:
             self.assertEqual(self.iste(yol)[0], 200, yol)
         for yol in ("/kayitlar.db", "/../sunucu.py", "/sunucu.py", "/%2e%2e/sunucu.py", "/docs/index.html"):
             self.assertEqual(self.iste(yol)[0], 404, yol)
 
-    def test_rehber_buyuyunce_kayit_korunur(self):
+    def test_records_survive_guide_changes(self):
         once, yedek = self.sayi(), sunucu.MEKANIK["Fren"]
         yeni = {"ad": "Yeni neden", "neden": "x", "kontrol": "x", "formul": "", "kaynak": "x", "kosul": ["Her zaman"]}
         try:
@@ -110,7 +110,7 @@ class ServisTesti(unittest.TestCase):
                 c.execute("DELETE FROM kayit WHERE bulgu = 'Yeni neden'")
             sunucu.kur()
 
-    def test_baska_siteden_istek_reddedilir(self):
+    def test_other_origins_refused(self):
         self.assertEqual(self.iste("/api/ozet", {}, Origin="http://example.com")[0], 403)
 
 

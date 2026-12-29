@@ -1,79 +1,79 @@
-# Servis Hafızası
+# Servis Hafızası (Service Memory)
 
-Araçtaki belirtiyi mekanik nedenine bağlayan açık kaynak rehber. OBD cihazından canlı okur, telefonla titreşim ölçer, ikisini karşılaştırır. **Müşteri verisi tutmaz.**
+An open-source guide that links car symptoms to their mechanical causes. It reads live data from an OBD-II adapter, measures vibration with a phone, and compares the two. **It stores no customer data.**
 
-*Links car symptoms to likely mechanical causes. Reads live OBD-II data, measures vibration with a phone, and compares the two. Stores no customer data. The interface is in Turkish and English.*
+The interface is in English, with a Turkish option.
 
 ![Demo](gorsel/demo.gif)
 
-> Görüntüdeki araç gerçek değil, içindeki simülatör. Bu proje henüz gerçek araçta ve gerçek OBD cihazıyla denenmedi. Rehberi bir teknisyen de henüz gözden geçirmedi.
+> The car in the demo is a built-in simulator. This project has not yet been tried on a real car or with a real OBD adapter, and no technician has reviewed the guide yet.
 
-## Neler yapar?
+## What it does
 
-| Bölüm | Ne işe yarar? |
+| Section | Purpose |
 |---|---|
-| **Rehber** | Belirti ya da arıza kodu seç, önce neye bakılacağını fiziksel nedeniyle gör |
-| **Canlı** | Hız, devir, su sıcaklığı, gerilim ve arıza kodlarını oku. Titreşimi ölç, hangi dönen parçaya uyduğunu gör |
-| **Hesap** | Teker frekansı, fren ısısı, balanssızlık, rulman ömrü, cıvata ön yükü, yay gerilmesi |
-| **Özet** | Yalnızca yerel sürümde: en sık nedenler, bekleme ve süreler |
+| **Guide** | Pick a symptom or fault code and see what to check first, with the physical reason |
+| **Live** | Read speed, rpm, coolant temperature, voltage and fault codes. Measure vibration and see which rotating part it matches |
+| **Calculate** | Wheel frequency, brake heat, imbalance, bearing life, bolt preload, spring stress |
+| **Summary** | Local version only: most common causes, waiting reasons and durations |
 
-**Örnek:** araç 100 km/sa gidiyorsa teker saniyede 13,8 tur atar. Telefon da 13,8 Hz ölçerse önce teker, disk ve balansa bakılır.
+**Example:** at 100 km/h a wheel (0.32 m radius) turns 13.8 times per second. If the phone also measures 13.8 Hz, check the wheel, disc and balance first.
 
-## Çalıştırma
+## Run it
 
-**Kayıt tutan yerel sürüm** (Python 3.9+, ek paket yok):
+**Local version, keeps records** (Python 3.9+, no packages needed):
 
 ```
 python sunucu.py
 ```
 
-**Yalnızca web sürümü:** `docs` klasörünü bir HTTPS sunucusunda yayınla. GitHub Pages için Settings → Pages → `main` / `docs`. Kayıt tutmaz, hiçbir yere veri göndermez. Telefonda sensör ve Bluetooth için HTTPS gerekir.
+**Web version only:** host the `docs` folder over HTTPS. For GitHub Pages: Settings → Pages → `main` / `docs`. It keeps no records and sends no data anywhere. Phones need HTTPS for the motion sensor and Bluetooth.
 
-## OBD cihazı
+## OBD adapter
 
-ELM327 uyumlu bir adaptör gerekir.
+You need an ELM327 compatible adapter.
 
-| Cihazın | Adaptör | Tarayıcı |
+| Your device | Adapter | Browser |
 |---|---|---|
 | Android | Bluetooth LE | Chrome |
-| Bilgisayar | USB, klasik Bluetooth (COM) ya da Bluetooth LE | Chrome, Edge |
-| iPhone | Desteklenmez | Titreşim ölçümü için hızı elle gir |
+| Computer | USB, classic Bluetooth (COM) or Bluetooth LE | Chrome, Edge |
+| iPhone | Not supported | Enter the speed by hand to measure vibration |
 
-Yalnızca okuma komutları gönderilir. Kod silme, parça test etme ve şasi numarası okuma komutları kodda engellidir ve testle korunur. Ucuz ELM327 kopyaları farklı davranabilir.
+Only read commands are sent. Clearing codes, running control tests and reading the VIN are blocked in code and covered by tests. Cheap ELM327 clones may behave differently.
 
-**Güvenlik:** sürücü ekrana bakmamalı, ölçümü yolcu yapmalı. Sonuç teşhis değildir. Fren ve direksiyon şikayetinde aracı kullanmadan servise danışın.
+**Safety:** the driver must not look at the screen; let a passenger measure. Results are not a diagnosis. For brake or steering problems, contact a workshop before driving.
 
-## Sınırlar
+## Limits
 
-- Telefon sensörleri genelde saniyede yaklaşık 60 ölçüm verir, bu yüzden 25 Hz üstü görülmez.
-- Daha hızlı titreşimler yanlış frekansta görünebilir. Farklı bir hızda tekrar ölç.
-- Aynı frekansa birden fazla parça uyabilir.
-- Canlı uyarı eşikleri geneldir, aracın kendi değeri farklı olabilir.
-- Rehberdeki sıra koşula göredir, olasılık hesabı değildir.
+- Phone sensors usually give about 60 samples per second, so vibration above 25 Hz is not visible.
+- Faster vibration can show up at a wrong frequency. Measure again at a different speed.
+- More than one part can match the same frequency.
+- Live warning thresholds are generic and may not suit every car.
+- The guide is ordered by condition. It is not a probability estimate.
 
-## Gizlilik tasarımı
+## Privacy by design
 
-- Kayıtta serbest yazı alanı yoktur. Listede olmayan değeri hem sunucu hem veritabanı reddeder.
-- Ad, telefon, plaka, şasi, iş emri numarası, çalışan adı ve müşteri cümlesi sorulmaz.
-- Tarih yerine ay, kilometre yerine aralık, model yerine araç tipi tutulur.
-- 5'ten küçük gruplar gösterilmez, sayılar 5'e yuvarlanır. 24 aydan eski kayıtlar açılışta silinir.
-- OBD ve titreşim verisi kaydedilmez.
+- Records have no free text. Both the server and the database reject values that are not in the list.
+- Name, phone, number plate, VIN, work order number, staff names and customer quotes are never asked for.
+- It keeps the month instead of the date, a mileage range instead of the mileage, and a vehicle type instead of the model.
+- Groups smaller than 5 are hidden and counts are rounded to 5. Records older than 24 months are deleted at startup.
+- OBD and vibration data is never saved.
 
-Bu önlemler riski azaltır ama tek başına KVKK uygunluğu sağlamaz. Veritabanına doğrudan erişen biri, başka kayıtlarla birleştirerek bir aracı tahmin edebilir. Gerçek kullanımdan önce KVKK sorumlusunun onayı, erişim yetkisi ve disk şifrelemesi gerekir. Yerel sürümde kullanıcı girişi yoktur; internete açmayın.
+These measures reduce risk but do not by themselves make you compliant with GDPR or the Turkish KVKK. Someone with direct database access could still guess a vehicle by combining it with other records. Real use needs approval from your data protection officer, access control and disk encryption. The local version has no login; do not expose it to the internet.
 
-## Test
+## Tests
 
 ```
 python -m unittest
 node --test test/cekirdek.test.mjs
 ```
 
-Rulman, yay ve cıvata hesapları *Shigley's Mechanical Engineering Design* (9. baskı) içindeki çözümlü örneklerle doğrulanır.
+Bearing, spring and bolt calculations are checked against worked examples in *Shigley's Mechanical Engineering Design* (9th ed.).
 
-## Katkı
+## Contributing
 
-Kod bilmen gerekmez: "Issues → New issue → Arıza öner" formunu doldur. Ayrıntı: [CONTRIBUTING.md](CONTRIBUTING.md)
+You don't need to code: use the "Suggest a fault" form under Issues. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Lisans
+## License
 
 MIT

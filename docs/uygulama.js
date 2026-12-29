@@ -5,12 +5,12 @@ const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelect
 const E = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const al = async (yol, v) => { const r = await fetch(yol, v && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(v) }), j = await r.json(); if (!r.ok) throw new Error(j.hata); return j; };
 const [M, K, EN] = await Promise.all(["mekanik.json", "kodlar.json", "en.json"].map((f) => al(f)));
-let dil = /^tr/i.test(navigator.language) ? "tr" : "en", L = null, sonId, elm = null, son = {}, gecmis = [], sahte = false, spektrum = null;
+let dil = "en", L = null, sonId, elm = null, son = {}, gecmis = [], sahte = false, spektrum = null;
 const t = (s) => (dil === "en" && EN[s]) || s, sayi = (v, b = 1) => v.toLocaleString(dil, { maximumFractionDigits: b });
 const sec = (e, l, b) => { const o = e.value; e.innerHTML = (b ? `<option value="">${E(t(b))}</option>` : "") + l.map((x) => `<option value="${E(x)}">${E(t(x))}</option>`).join(""); if (o && l.includes(o)) e.value = o; };
 const KOSUL = ["Her zaman", "Frenlerken", "Soğukken", "Sıcakken", "Düşük hızda", "Yüksek hızda", "Virajda", "Tümsekte"];
 
-// ---- rehber
+// ---- guide
 function rehber() {
   const k = K[$("#kod").value.trim().toUpperCase()], uygun = k && k.sistem === F.sistem.value && k.belirti === F.belirti.value;
   $("#kodad").textContent = $("#kod").value.trim().length === 5 && !k ? t("Bu kod listede yok. Üretici belgesine bak.") : uygun ? t(k.ad) : "";
@@ -24,12 +24,12 @@ $("#kod").oninput = () => { const k = K[$("#kod").value.trim().toUpperCase()]; i
 $("#f").onsubmit = async (e) => { e.preventDefault(); if (!L) return; try { sonId = (await al("api/ekle", Object.fromEntries(new FormData(e.target)))).id; $("#du").textContent = t("Kaydedildi."); $("#geri").hidden = false; } catch (h) { $("#du").textContent = t("Kaydedilemedi:") + " " + h.message; } };
 $("#geri").onclick = async () => { await al("api/geri", { id: sonId }); $("#du").textContent = t("Kayıt silindi."); $("#geri").hidden = true; };
 
-// ---- canlı OBD
+// ---- live OBD
 const durum = (m) => ($("#dur").textContent = m);
 function gosterge() { for (const [k, b] of [["hiz", 0], ["devir", 0], ["sicaklik", 0], ["gerilim", 1]]) $("#g-" + k).textContent = son[k] == null ? "–" : sayi(son[k], b); $("#yorum").innerHTML = canliYorum(son).map((y) => satir(t(y.ad), "", y)).join(""); }
 const satir = (bas, alt, y, kod = "") => `<div class="n"><b>${E(bas)}</b><p>${E(alt)}</p>${y ? `<button class="ikinci" data-ac="${E(y.sistem)}|${E(y.belirti)}|${E(kod)}">${E(t("Rehberde aç"))}</button>` : ""}</div>`;
 function bagliMi(b) { for (const i of ["ble", "seri", "baud", "sahte"]) $("#" + i).hidden = b; $("#kes").hidden = !b; $("#ariza").disabled = !b; }
-async function kes(m = "") { const e = elm; elm = null; son = {}; gecmis = []; bagliMi(false); gosterge(); durum(m); try { await e?.kapat(); } catch { /* zaten kapalı */ } }
+async function kes(m = "") { const e = elm; elm = null; son = {}; gecmis = []; bagliMi(false); gosterge(); durum(m); try { await e?.kapat(); } catch { /* already closed */ } }
 async function baglan(hatAc, deneme) {
   let e;
   try {
@@ -48,7 +48,7 @@ $("#ariza").onclick = async () => {
   } catch (h) { durum(t(h.message)); }
 };
 
-// ---- titreşim
+// ---- vibration
 function olcum(sure) {
   return new Promise((tamam, red) => {
     const o = [], f = (e) => { const a = e.accelerationIncludingGravity; if (a?.x != null) o.push({ t: e.timeStamp / 1000, x: a.x, y: a.y, z: a.z }); };
@@ -81,7 +81,7 @@ function ciz() {
   x.fillStyle = "#55504a"; x.font = "20px Georgia"; x.textAlign = "center"; for (let h = 5; h < l.at(-1).hz; h += 5) x.fillText(h + " Hz", X(h), 232);
 }
 
-// ---- hesaplar
+// ---- calculations
 const HESAP = [
   { ad: "Teker frekansı", g: [["Hız (km/sa)", "hiz", 100], ["Lastik yarıçapı (m)", "yaricap", 0.32]], f: (v) => sayi(hesaplar.teker(v)) + " Hz", k: "f = v / (2πr)" },
   { ad: "Fren ısısı", g: [["Hız (km/sa)", "hiz", 100], ["Araç kütlesi (kg)", "kutle", 1800], ["Bir ön disk (kg)", "disk", 8]], f: (v) => { const r = hesaplar.fren(v); return `${sayi(r.kj, 0)} kJ · +${sayi(r.derece, 0)} °C`; }, k: "ΔT = 0,7·½mv² / (2·m·c)" },
@@ -94,7 +94,7 @@ function hesapKur() {
   $$("[data-h]").forEach((s) => { const y = () => { const v = Object.fromEntries([...s.querySelectorAll("input")].map((i) => [i.name, +i.value])); s.querySelector(".son").textContent = Object.values(v).every((x) => x > 0 && Number.isFinite(x)) ? HESAP[s.dataset.h].f(v) : "–"; }; s.oninput = y; y(); });
 }
 
-// ---- özet (yalnızca yerel sunucu)
+// ---- summary (local server only)
 const cubuk = (b, s) => { const m = s.satir[0]?.n || 1; return `<section class="kut cam"><h2>${E(t(b))}</h2>${s.satir.map((x) => `<div class="c"><span>${E(t(x.ad))}</span><span><i style="width:${(x.n / m) * 100}%"></i></span><b>${x.n}</b></div>`).join("")}${s.gizli ? `<p class="not">${E(t("Küçük gruplar gizlendi."))}</p>` : ""}</section>`; };
 async function ozet() {
   const r = await al("api/ozet", { sistem: $("#os").value, belirti: $("#ob").value, segment: $("#og").value }), kut = (v, a) => `<div class="kut cam"><div class="dev">${v}</div>${E(a)}</div>`, sa = (v) => v == null ? "–" : `${sayi(v)} ${t("saat")}`;
@@ -102,7 +102,7 @@ async function ozet() {
 }
 $("#os").onchange = () => { sec($("#ob"), $("#os").value ? Object.keys(M[$("#os").value]) : [], "Tüm belirtiler"); ozet(); }; $("#ob").onchange = $("#og").onchange = ozet;
 
-// ---- genel
+// ---- general
 function sekme(ad) { $$("main").forEach((m) => (m.hidden = m.id !== ad)); $$("[data-s]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.s === ad)); if (ad === "ozet") ozet(); scrollTo(0, 0); }
 $$("[data-s]").forEach((b) => (b.onclick = () => sekme(b.dataset.s)));
 document.addEventListener("click", (e) => { const a = e.target.closest("[data-ac]"); if (a) ac(...a.dataset.ac.split("|")); });
@@ -115,5 +115,5 @@ function cevir() {
   belirtiler(); hesapKur(); gosterge(); for (const i of ["tit", "kodlar"]) $("#" + i).innerHTML = ""; if (L && !$("#ozet").hidden) ozet();
 }
 $("#dil").onclick = () => { dil = dil === "tr" ? "en" : "tr"; cevir(); };
-try { L = await al("api/liste"); $$(".yerel").forEach((e) => { e.hidden = false; e.disabled = false; }); } catch { /* web sürümü: kayıt yok */ }
+try { L = await al("api/liste"); $$(".yerel").forEach((e) => { e.hidden = false; e.disabled = false; }); } catch { /* web version: no records */ }
 cevir();
