@@ -16,4 +16,4 @@ jobs:
         with:
           node-version: 22
       - run: python -m unittest
-      - run: node --test test/cekirdek.test.mjs
+      - run: node --test test/core.test.mjs

@@ -1,10 +1,10 @@
-# Servis Hafızası (Service Memory)
+# RattleTrace
 
-An open-source guide that links car symptoms to their mechanical causes. It reads live data from an OBD-II adapter, measures vibration with a phone, and compares the two. **It stores no customer data.**
+An open-source guide that links car symptoms to their mechanical causes. It reads live data from an OBD-II adapter, measures vibration with a phone, and traces the rattle to the part that causes it. **It stores no customer data.**
 
 The interface is in English, with a Turkish option.
 
-![Demo](gorsel/demo.gif)
+![Demo](images/demo.gif)
 
 > The car in the demo is a built-in simulator. This project has not yet been tried on a real car or with a real OBD adapter, and no technician has reviewed the guide yet.
 
@@ -24,7 +24,7 @@ The interface is in English, with a Turkish option.
 **Local version, keeps records** (Python 3.9+, no packages needed):
 
 ```
-python sunucu.py
+python server.py
 ```
 
 **Web version only:** host the `docs` folder over HTTPS. For GitHub Pages: Settings → Pages → `main` / `docs`. It keeps no records and sends no data anywhere. Phones need HTTPS for the motion sensor and Bluetooth.
@@ -65,7 +65,7 @@ These measures reduce risk but do not by themselves make you compliant with GDPR
 
 ```
 python -m unittest
-node --test test/cekirdek.test.mjs
+node --test test/core.test.mjs
 ```
 
 Bearing, spring and bolt calculations are checked against worked examples in *Shigley's Mechanical Engineering Design* (9th ed.).

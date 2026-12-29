@@ -8,22 +8,22 @@ Fill in the "Suggest a fault" form. **Do not share number plates, VINs, customer
 
 ## Editing the guide
 
-Turkish text is the key and English is the translation, so each entry needs both.
+English text is the key and `docs/tr.json` holds the Turkish translation.
 
-1. Find the system and symptom in `docs/mekanik.json`.
-2. Fill in `ad` (name), `neden` (physical reason, 1-2 short sentences), `kontrol` (a measurable check), `formul` (formula, may be empty), `kaynak` (source) and `kosul` (conditions).
-3. Add the English text to `docs/en.json`. If you don't write Turkish, open an issue and we will add it.
-4. Run the tests: `python -m unittest` and `node --test test/cekirdek.test.mjs`
+1. Find the system and symptom in `docs/guide.json`.
+2. Fill in `name`, `why` (physical reason, 1-2 short sentences), `check` (something measurable), `formula` (may be empty), `source` and `conditions`.
+3. Add the Turkish text to `docs/tr.json`. If you don't write Turkish, open an issue and we will add it.
+4. Run the tests: `python -m unittest` and `node --test test/core.test.mjs`
 
-## File names
+## Files
 
 | File | Contents |
 |---|---|
-| `sunucu.py` | local server and database |
-| `docs/cekirdek.js` | calculations and vibration analysis |
+| `server.py` | local server and database |
+| `docs/core.js` | calculations and vibration analysis |
 | `docs/obd.js` | OBD adapter |
-| `docs/uygulama.js` | interface |
-| `docs/kodlar.json` | fault codes |
+| `docs/app.js` | interface |
+| `docs/codes.json` | fault codes |
 
 ## Rules
 

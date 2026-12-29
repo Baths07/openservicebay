@@ -1,0 +1,455 @@
+{
+ "Brakes": {
+  "Vibration": [
+   {
+    "name": "Uneven disc thickness",
+    "why": "Brake force varies as the pads pass thick and thin spots. The vibration follows wheel rotation.",
+    "check": "Measure thickness with a micrometer at 8 or more points around the disc.",
+    "formula": "f = v / (2πr)",
+    "source": "Shigley 16",
+    "conditions": [
+     "While braking",
+     "When cold"
+    ]
+   },
+   {
+    "name": "Thermal distortion of the disc",
+    "why": "Hard braking turns kinetic energy into heat. Uneven heating distorts the disc.",
+    "check": "Look for blue spots and cracks, then measure thickness once cool.",
+    "formula": "ΔT = E / (m·c)",
+    "source": "Shigley 16",
+    "conditions": [
+     "When hot",
+     "At high speed"
+    ]
+   },
+   {
+    "name": "Disc runout",
+    "why": "A disc not seated on the hub touches the pad every turn and wears unevenly.",
+    "check": "Measure runout with a dial gauge and clean the hub face.",
+    "formula": "",
+    "source": "Shigley 16",
+    "conditions": [
+     "Always"
+    ]
+   }
+  ],
+  "Noise": [
+   {
+    "name": "Worn brake pads",
+    "why": "When the friction material is used up, the wear indicator touches the disc.",
+    "check": "Measure pad thickness.",
+    "formula": "wear ∝ pressure × sliding distance",
+    "source": "Shigley 16",
+    "conditions": [
+     "While braking"
+    ]
+   },
+   {
+    "name": "Stick-slip squeal",
+    "why": "The pad grips and slips very quickly and the disc rings like a bell.",
+    "check": "Check pad shims, slide pins and grease.",
+    "formula": "f = (1/2π)·√(k/m)",
+    "source": "Shigley 16",
+    "conditions": [
+     "At low speed",
+     "When cold"
+    ]
+   }
+  ],
+  "Soft pedal": [
+   {
+    "name": "Air in the hydraulics",
+    "why": "Fluid barely compresses but air does. Pedal travel is spent compressing the air.",
+    "check": "Bleed the system and look for leaks.",
+    "formula": "p = F / A",
+    "source": "Fluid mechanics",
+    "conditions": [
+     "Always"
+    ]
+   },
+   {
+    "name": "Boiling brake fluid",
+    "why": "Moisture lowers the boiling point, so vapour forms during long braking.",
+    "check": "Measure the boiling point with a fluid tester.",
+    "formula": "ΔT = E / (m·c)",
+    "source": "Heat transfer",
+    "conditions": [
+     "When hot",
+     "While braking"
+    ]
+   }
+  ]
+ },
+ "Engine": {
+  "Misfire": [
+   {
+    "name": "Worn spark plugs",
+    "why": "A wider gap weakens the spark and the cylinder sometimes fails to fire.",
+    "check": "Remove the plugs and measure the gap.",
+    "formula": "f = rpm / 120",
+    "source": "Combustion engines",
+    "conditions": [
+     "Always"
+    ]
+   },
+   {
+    "name": "Weak ignition coil",
+    "why": "Coil resistance rises with heat and the spark voltage drops.",
+    "check": "Swap coils between cylinders and see whether the fault moves.",
+    "formula": "V = E − I·r",
+    "source": "Combustion engines",
+    "conditions": [
+     "When hot"
+    ]
+   },
+   {
+    "name": "Vacuum leak",
+    "why": "Unmeasured air enters and the mixture goes lean.",
+    "check": "Listen to the intake hoses and run a smoke test.",
+    "formula": "",
+    "source": "Fluid mechanics",
+    "conditions": [
+     "At low speed",
+     "When cold"
+    ]
+   },
+   {
+    "name": "Compression loss",
+    "why": "Pressure drops if rings or valves leak.",
+    "check": "Run a compression test.",
+    "formula": "p·Vⁿ = constant",
+    "source": "Thermodynamics",
+    "conditions": [
+     "Always"
+    ]
+   }
+  ],
+  "Low power": [
+   {
+    "name": "Boost hose leak",
+    "why": "Pressurised air escapes and less of it reaches the cylinder.",
+    "check": "Look for oil traces on hoses and clamps.",
+    "formula": "",
+    "source": "Fluid mechanics",
+    "conditions": [
+     "At high speed"
+    ]
+   },
+   {
+    "name": "Blocked air filter",
+    "why": "Filter resistance rises and the engine cannot draw enough air.",
+    "check": "Remove the filter and hold it up to the light.",
+    "formula": "",
+    "source": "Fluid mechanics",
+    "conditions": [
+     "At high speed",
+     "Always"
+    ]
+   }
+  ],
+  "Exhaust warning": [
+   {
+    "name": "Low catalyst efficiency",
+    "why": "Overheating or misfires damage the inner surface.",
+    "check": "First rule out misfires and exhaust leaks.",
+    "formula": "",
+    "source": "Combustion engines",
+    "conditions": [
+     "Always"
+    ]
+   },
+   {
+    "name": "Exhaust leak",
+    "why": "Outside air makes the sensor read incorrectly.",
+    "check": "Look for soot at the joints.",
+    "formula": "",
+    "source": "Fluid mechanics",
+    "conditions": [
+     "When cold"
+    ]
+   }
+  ]
+ },
+ "Wheels and suspension": {
+  "Humming": [
+   {
+    "name": "Wheel bearing fatigue",
+    "why": "Balls load the race millions of times until the surface flakes. The noise changes as cornering shifts the load.",
+    "check": "Lift and spin the wheel, feel for play and roughness.",
+    "formula": "L10 = (C/P)³",
+    "source": "Shigley 11",
+    "conditions": [
+     "In corners",
+     "At high speed"
+    ]
+   },
+   {
+    "name": "Uneven tyre wear",
+    "why": "Poor alignment or weak dampers wear the tyre in waves.",
+    "check": "Measure tread depth and wheel alignment.",
+    "formula": "",
+    "source": "Vehicle dynamics",
+    "conditions": [
+     "Always"
+    ]
+   }
+  ],
+  "Vibration": [
+   {
+    "name": "Wheel imbalance",
+    "why": "A small off-centre mass creates a force that grows with speed squared.",
+    "check": "Check on a balancer and measure rim runout.",
+    "formula": "F = m·r·ω²",
+    "source": "Machine dynamics",
+    "conditions": [
+     "At high speed"
+    ]
+   },
+   {
+    "name": "Low wheel bolt preload",
+    "why": "With low preload the parts move against each other.",
+    "check": "Check the wheel bolts with a torque wrench.",
+    "formula": "F = T / (K·d)",
+    "source": "Shigley 8",
+    "conditions": [
+     "Always"
+    ]
+   }
+  ],
+  "Clunk or rattle": [
+   {
+    "name": "Worn bushing or ball joint",
+    "why": "With more play the parts knock together over bumps.",
+    "check": "Check for play with a pry bar.",
+    "formula": "",
+    "source": "Shigley 12",
+    "conditions": [
+     "Over bumps"
+    ]
+   },
+   {
+    "name": "Broken spring",
+    "why": "The spring cycles over every bump. Repeated load starts a crack at a rust spot.",
+    "check": "Inspect the spring ends and measure ride height.",
+    "formula": "τ = K·8FD / (πd³)",
+    "source": "Shigley 6 and 10",
+    "conditions": [
+     "Over bumps",
+     "When cold"
+    ]
+   }
+  ]
+ },
+ "Engine cooling": {
+  "Overheating": [
+   {
+    "name": "Thermostat stuck closed",
+    "why": "Coolant cannot reach the radiator, so heat stays in the engine.",
+    "check": "Compare radiator inlet and outlet temperatures.",
+    "formula": "Q = ṁ·c·ΔT",
+    "source": "Heat transfer",
+    "conditions": [
+     "Always",
+     "At high speed"
+    ]
+   },
+   {
+    "name": "Fan not working",
+    "why": "At low speed the fan moves the air. Without it the radiator cannot cool.",
+    "check": "Run the fan from a scan tool.",
+    "formula": "Q = h·A·ΔT",
+    "source": "Heat transfer",
+    "conditions": [
+     "At low speed"
+    ]
+   },
+   {
+    "name": "Weak water pump",
+    "why": "The impeller wears, or low inlet pressure forms bubbles (cavitation). Flow drops.",
+    "check": "Once the engine is fully cold, check coolant level, cap and pump impeller.",
+    "formula": "NPSHa = (p − pv)/(ρg)",
+    "source": "Pump hydraulics",
+    "conditions": [
+     "At high speed",
+     "When hot"
+    ]
+   }
+  ],
+  "Slow warm-up": [
+   {
+    "name": "Thermostat stuck open",
+    "why": "Coolant always flows through the radiator and the engine never reaches working temperature.",
+    "check": "From a cold start, touch the radiator hose. It should not warm up right away.",
+    "formula": "Q = ṁ·c·ΔT",
+    "source": "Heat transfer",
+    "conditions": [
+     "When cold",
+     "At high speed"
+    ]
+   }
+  ]
+ },
+ "Belt and accessories": {
+  "Noise": [
+   {
+    "name": "Slipping belt",
+    "why": "With low tension the belt cannot carry the load and slips on the pulley.",
+    "check": "Check tension and the belt surface.",
+    "formula": "T1/T2 ≤ e^(f·φ)",
+    "source": "Shigley 17",
+    "conditions": [
+     "When cold"
+    ]
+   },
+   {
+    "name": "Worn tensioner bearing",
+    "why": "A bearing short of grease heats up and gets noisy.",
+    "check": "With the engine off, remove the belt and spin the pulley by hand.",
+    "formula": "L10 = (C/P)³",
+    "source": "Shigley 11",
+    "conditions": [
+     "Always"
+    ]
+   }
+  ]
+ },
+ "Battery and starter": {
+  "Hard starting": [
+   {
+    "name": "High battery internal resistance",
+    "why": "Resistance rises in the cold, so voltage drops when the starter draws current.",
+    "check": "Measure battery voltage while cranking.",
+    "formula": "V = E − I·r",
+    "source": "Electric circuits",
+    "conditions": [
+     "When cold"
+    ]
+   },
+   {
+    "name": "Engine oil too thick",
+    "why": "Oil thickens in the cold and more torque is needed to turn the engine.",
+    "check": "Check the oil viscosity grade.",
+    "formula": "τ = μ·(du/dy)",
+    "source": "Shigley 12",
+    "conditions": [
+     "When cold"
+    ]
+   }
+  ],
+  "Weak charging": [
+   {
+    "name": "Weak alternator or belt",
+    "why": "The battery drains if the alternator supplies too little current.",
+    "check": "Measure battery voltage with the engine running and check belt tension.",
+    "formula": "P = V·I",
+    "source": "Shigley 17",
+    "conditions": [
+     "Always"
+    ]
+   }
+  ]
+ },
+ "Drivetrain": {
+  "Vibration": [
+   {
+    "name": "Driveshaft imbalance",
+    "why": "Vibration grows as speed approaches the shaft's natural frequency.",
+    "check": "Measure shaft runout and joint play.",
+    "formula": "ω = √(k/m)",
+    "source": "Shigley 7",
+    "conditions": [
+     "At high speed"
+    ]
+   },
+   {
+    "name": "Torn engine mount",
+    "why": "The rubber mount damps vibration. Once torn, vibration reaches the body.",
+    "check": "Inspect the mount and watch the engine move under load.",
+    "formula": "f = (1/2π)·√(k/m)",
+    "source": "Vibration theory",
+    "conditions": [
+     "At low speed",
+     "Always"
+    ]
+   }
+  ],
+  "Humming": [
+   {
+    "name": "Gear wear",
+    "why": "Damaged teeth make a sound at every contact. The pitch rises with speed.",
+    "check": "Look for metal particles in the oil.",
+    "formula": "f = z·n / 60",
+    "source": "Shigley 13 and 14",
+    "conditions": [
+     "At high speed"
+    ]
+   }
+  ]
+ },
+ "Dashboard and sensors": {
+  "Warning light": [
+   {
+    "name": "Loose connector",
+    "why": "Vibration moves the contact slightly until the surface wears and corrodes.",
+    "check": "Unplug the connector and inspect the contacts.",
+    "formula": "",
+    "source": "Vibration theory",
+    "conditions": [
+     "Over bumps"
+    ]
+   },
+   {
+    "name": "Software update needed",
+    "why": "Not a mechanical cause. Rule it out before removing parts.",
+    "check": "Read the fault code and software version.",
+    "formula": "",
+    "source": "Scan tool",
+    "conditions": [
+     "Always"
+    ]
+   }
+  ]
+ },
+ "Body and interior": {
+  "Clunk or rattle": [
+   {
+    "name": "Loss of screw preload",
+    "why": "Vibration loosens the screw and the part starts to knock.",
+    "check": "Check the fastener torque.",
+    "formula": "F = T / (K·d)",
+    "source": "Shigley 8",
+    "conditions": [
+     "Over bumps",
+     "Always"
+    ]
+   }
+  ],
+  "Does not close": [
+   {
+    "name": "Misaligned latch or hinge",
+    "why": "A small shift at the hinge grows at the latch side (lever effect).",
+    "check": "Measure the gaps and adjust the striker.",
+    "formula": "δ = θ·L",
+    "source": "Shigley 4",
+    "conditions": [
+     "Always"
+    ]
+   }
+  ]
+ },
+ "Service": {
+  "Scheduled service": [
+   {
+    "name": "Planned service",
+    "why": "Oil, filters and wear parts are replaced before they fail.",
+    "check": "Follow the service checklist.",
+    "formula": "",
+    "source": "Shigley 12",
+    "conditions": [
+     "Always"
+    ]
+   }
+  ]
+ }
+}

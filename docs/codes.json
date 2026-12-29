@@ -1,0 +1,116 @@
+{
+ "P0101": {
+  "name": "Mass air flow out of range",
+  "system": "Engine",
+  "symptom": "Low power",
+  "cause": "Blocked air filter"
+ },
+ "P0116": {
+  "name": "Coolant temperature sensor out of range",
+  "system": "Dashboard and sensors",
+  "symptom": "Warning light",
+  "cause": "Loose connector"
+ },
+ "P0117": {
+  "name": "Coolant temperature sensor signal low",
+  "system": "Dashboard and sensors",
+  "symptom": "Warning light",
+  "cause": "Loose connector"
+ },
+ "P0118": {
+  "name": "Coolant temperature sensor signal high",
+  "system": "Dashboard and sensors",
+  "symptom": "Warning light",
+  "cause": "Loose connector"
+ },
+ "P0128": {
+  "name": "Engine below thermostat temperature",
+  "system": "Engine cooling",
+  "symptom": "Slow warm-up",
+  "cause": "Thermostat stuck open"
+ },
+ "P0171": {
+  "name": "Fuel mixture lean (bank 1)",
+  "system": "Engine",
+  "symptom": "Misfire",
+  "cause": "Vacuum leak"
+ },
+ "P0217": {
+  "name": "Engine over-temperature",
+  "system": "Engine cooling",
+  "symptom": "Overheating",
+  "cause": ""
+ },
+ "P0299": {
+  "name": "Turbo underboost",
+  "system": "Engine",
+  "symptom": "Low power",
+  "cause": "Boost hose leak"
+ },
+ "P0300": {
+  "name": "Random misfire",
+  "system": "Engine",
+  "symptom": "Misfire",
+  "cause": ""
+ },
+ "P0301": {
+  "name": "Cylinder 1 misfire",
+  "system": "Engine",
+  "symptom": "Misfire",
+  "cause": "Worn spark plugs"
+ },
+ "P0302": {
+  "name": "Cylinder 2 misfire",
+  "system": "Engine",
+  "symptom": "Misfire",
+  "cause": "Worn spark plugs"
+ },
+ "P0303": {
+  "name": "Cylinder 3 misfire",
+  "system": "Engine",
+  "symptom": "Misfire",
+  "cause": "Worn spark plugs"
+ },
+ "P0304": {
+  "name": "Cylinder 4 misfire",
+  "system": "Engine",
+  "symptom": "Misfire",
+  "cause": "Worn spark plugs"
+ },
+ "P0335": {
+  "name": "Crankshaft position sensor circuit",
+  "system": "Dashboard and sensors",
+  "symptom": "Warning light",
+  "cause": "Loose connector"
+ },
+ "P0340": {
+  "name": "Camshaft position sensor circuit",
+  "system": "Dashboard and sensors",
+  "symptom": "Warning light",
+  "cause": "Loose connector"
+ },
+ "P0420": {
+  "name": "Catalyst efficiency low (bank 1)",
+  "system": "Engine",
+  "symptom": "Exhaust warning",
+  "cause": "Low catalyst efficiency"
+ },
+ "P0480": {
+  "name": "Cooling fan 1 circuit",
+  "system": "Engine cooling",
+  "symptom": "Overheating",
+  "cause": "Fan not working"
+ },
+ "P0500": {
+  "name": "Vehicle speed sensor",
+  "system": "Dashboard and sensors",
+  "symptom": "Warning light",
+  "cause": "Loose connector"
+ },
+ "P0562": {
+  "name": "System voltage low",
+  "system": "Battery and starter",
+  "symptom": "Weak charging",
+  "cause": "Weak alternator or belt"
+ }
+}
