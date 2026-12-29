@@ -159,13 +159,15 @@ class Istek(BaseHTTPRequestHandler):
         self.yanit(404, {"hata": "bulunamadı"})
 
     def do_POST(self):
+        boy = self.headers.get("Content-Length", "")
+        boy = int(boy) if boy.isdecimal() else 0
+        govde = self.rfile.read(min(boy, 5000))  # reddedilse de oku; yoksa Windows bağlantıyı koparır
         if not self.yerel() or self.headers.get("Content-Type") != "application/json":
             return self.yanit(403, {"hata": "izin yok"})
         try:
-            boy = int(self.headers.get("Content-Length", 0))
             if not 0 < boy <= 5000:
                 raise ValueError("istek boyutu uygun değil")
-            q = json.loads(self.rfile.read(boy))
+            q = json.loads(govde)
             if not isinstance(q, dict):
                 raise ValueError("istek biçimi yanlış")
             if self.path == "/api/ozet":
