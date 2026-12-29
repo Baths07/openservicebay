@@ -173,10 +173,12 @@ class Istek(BaseHTTPRequestHandler):
             if self.path == "/api/ekle":
                 k = dogrula(q)
                 with bagla() as c, c:
-                    return self.yanit(200, {"id": ekle(c, k, ay_once(0))})
+                    no = ekle(c, k, ay_once(0))
+                return self.yanit(200, {"id": no})  # önce diske yaz, sonra cevap ver
             if self.path == "/api/geri":
                 with bagla() as c, c:
-                    return self.yanit(200, {"silinen": c.execute("DELETE FROM kayit WHERE id = ?", (str(q["id"]),)).rowcount})
+                    n = c.execute("DELETE FROM kayit WHERE id = ?", (str(q["id"]),)).rowcount
+                return self.yanit(200, {"silinen": n})
         except (ValueError, KeyError, TypeError, OverflowError) as e:
             return self.yanit(400, {"hata": str(e)})
         self.yanit(404, {"hata": "bulunamadı"})
