@@ -77,6 +77,6 @@ test("Turkish translation is complete", () => {
   assert.deepEqual([...s].filter((x) => !TR[x] && x !== "SUV"), []);
 });
 test("No Turkish outside tr.json", () => {
-  for (const f of ["server.py", "customers.py", "customers.sql", "test_server.py", "test_customers.py", "docs/customers.js", "README.md", "CONTRIBUTING.md", ".github/ISSUE_TEMPLATE/suggest-a-fault.yml", "docs/index.html", "docs/app.js", "docs/core.js", "docs/obd.js", "docs/style.css", "docs/guide.json", "docs/codes.json"])
-    assert.equal(readFileSync(new URL("../" + f, import.meta.url), "utf8").match(/[\u011f\u0131\u015f\u011e\u0130\u015e\u00e7\u00f6\u00fc]/g), null, f);
+  for (const f of ["server.py", "customers.py", "customers.sql", "test_server.py", "test_customers.py", "docs/customers.js", "README.md", "SECURITY.md", "CONTRIBUTING.md", ".github/ISSUE_TEMPLATE/suggest-a-fault.yml", "docs/index.html", "docs/app.js", "docs/core.js", "docs/obd.js", "docs/style.css", "docs/guide.json", "docs/codes.json"])
+    assert.equal(readFileSync(new URL("../" + f, import.meta.url), "utf8").replace("[T\u00fcrk\u00e7e](README.tr.md)", "").match(/[\u011f\u0131\u015f\u011e\u0130\u015e\u00e7\u00f6\u00fc]/g), null, f);
 });
