@@ -3,6 +3,8 @@
   <img src="images/banner-light.png" alt="RattleTrace. Every part shakes at its own speed. A brake disc drawn in tiny letters.">
 </picture>
 
+[Türkçe](README.tr.md) · [Try it in the browser](https://baths07.github.io/rattletrace/)
+
 A rattle is a clue. RattleTrace follows it back to the part that can cause it, and says what to check first and why. It also keeps the workshop's customer book, locked with a password.
 
 It is free, it runs on your own computer, and nothing is sent to the internet. The screen is in English or Turkish, light or dark.
@@ -13,18 +15,24 @@ It is free, it runs on your own computer, and nothing is sent to the internet. T
 
 ## Start it
 
-You need [Python](https://www.python.org/downloads/) 3.9 or newer. Run these two lines in this folder:
+**Just the guide and the measurements?** Open the [web version](https://baths07.github.io/rattletrace/). Nothing to install, also on a phone. It has no customer book and keeps nothing.
 
-```
-pip install -r requirements.txt
-python server.py
-```
+**The full version, on your own computer:**
 
-Your browser opens by itself. To look around safely:
+1. Install [Python](https://www.python.org/downloads/) 3.9 or newer. On Windows, tick "Add python.exe to PATH".
+2. On this page press **Code**, then **Download ZIP**, and unzip it into a folder such as Documents.
+3. Windows: open **start.bat**. macOS or Linux: open a terminal in the folder and run `sh start.sh`.
+
+The first start needs the internet once, to install one package into a private `.venv` folder. After that it works without a connection. Your browser opens by itself. To stop, close the black window.
+
+If you would rather do it by hand: `pip install -r requirements.txt`, then `python server.py`.
+
+To look around safely:
 
 1. Open **Customers**. Choose a name and a password.
 2. Press **Add 3 made-up customers to try it**.
 3. Open **Security** and see what a thief would find in the file.
+4. Before you add your own fault records, open **Records** and press **Remove the made-up records**.
 
 ## Find the cause
 
@@ -57,7 +65,7 @@ The **Records** page is separate. It shows which faults are common and why cars 
 | Someone leaves the screen open | It signs out after 15 minutes without use | KVKK 12, GDPR 32 |
 | A worker looks at too much | Who opened which record is written down | KVKK 12, GDPR 32 |
 | Data is kept forever | Customers with no visit for 24 months are marked for deletion | KVKK 7, GDPR 5 |
-| A customer asks for their data | A manager downloads or deletes it with one button | KVKK 11, GDPR 15 and 17 |
+| A customer asks for their data | A manager downloads or deletes it with one button. The downloaded file is not locked | KVKK 11, GDPR 15 and 17 |
 | The customer does not know | Nothing is saved until the privacy notice has been given | KVKK 10, GDPR 13 |
 
 KVKK is the Turkish data protection law, GDPR the European one. The numbers are the articles.
@@ -73,6 +81,10 @@ This follows the rules above, but it is **not a certificate**.
 3. Turn on disk encryption (BitLocker on Windows).
 4. Keep a copy of `customers.db` in a safe place. The copy is locked too, but a customer you delete stays in old copies.
 5. Use it on one computer only. Do not open it to a network or the internet.
+6. Keep the folder where only you can read it. On a shared computer, use your own Windows, macOS or Linux account.
+7. Give a password only to people you trust. Everyone with a password can open the whole file with other tools; "Advisor" is a limit inside the app. A removed user's old password still opens old copies of the file.
+
+More in [SECURITY.md](SECURITY.md).
 
 ## Under the hood
 
@@ -86,7 +98,36 @@ who          which car   what and     who may     who did
 
 One customer can have several cars, and each car several visits. The fault records live in their own file, `records.db`.
 
-**Web version:** put the `docs` folder on any HTTPS host, such as GitHub Pages. It has the guide, live and calculate pages. It has no customer book and keeps nothing.
+**Web version:** put the `docs` folder on any HTTPS host. On GitHub: fork this project, then Settings, Pages, branch `main`, folder `/docs`. It has the guide, live and calculate pages. It has no customer book and keeps nothing.
+
+## Make it yours
+
+- **Faults and causes:** edit `docs/guide.json`. The Turkish text is in `docs/tr.json`. [CONTRIBUTING.md](CONTRIBUTING.md) explains the fields.
+- **Fault codes:** edit `docs/codes.json`.
+- **Waiting times, lock time, how long to keep records:** the first lines of `customers.py` and `server.py`. `KEEP_MONTHS` is in both files. The security page says 5 tries, 15 minutes and 24 months, so change that text too.
+- **Colours:** the `:root` line in `docs/style.css`.
+- **Contact address in the footer:** the last lines of `docs/index.html`. Change it if you publish your own copy.
+
+## If something goes wrong
+
+| You see | Do this |
+|---|---|
+| RattleTrace needs Python 3.9 or newer | Install Python, tick "Add python.exe to PATH", open start.bat again |
+| Unzip the whole folder first | You opened start.bat inside the ZIP. Unzip it, then open it from the new folder |
+| Port 8765 cannot be used | It is probably open already: go to http://127.0.0.1:8765. Otherwise run `start.bat 8770` or `sh start.sh 8770` |
+| Could not install the package | Check the internet connection and start again. A company network may block it |
+| One extra package is needed to lock customer data | Run `pip install -r requirements.txt`, or use start.bat |
+| RattleTrace does not answer | The black window was closed. Start it again |
+| Too many wrong tries | Wait 5 minutes |
+| A saved record is damaged | Stop RattleTrace and put back your copy of `customers.db` |
+| An option removed from the guide is still used by old records | Put the option back in `docs/guide.json`, or move `records.db` elsewhere |
+| No motion sensor | Open the web version on a phone |
+| The vehicle did not answer | Turn the ignition on. Then try another speed, such as 115200 |
+| Forgotten password | Another manager can remove you and add you again. If every password is lost, the records stay locked |
+
+## Costs
+
+RattleTrace is free and has no account or subscription. An OBD adapter is the only thing you might buy.
 
 ## OBD adapter
 
@@ -109,6 +150,8 @@ Only read commands are sent. It cannot clear codes, change settings or read the 
 - More than one part can match the same frequency.
 - Live warning thresholds are generic and may not suit every car.
 - The guide is ordered by condition. It is not a probability estimate.
+- Searching opens every record, so a very large customer book will be slow. It was only tried with a few made-up customers.
+- `start.sh` was checked with a stand-in for Python, not on a real Mac or Linux computer.
 
 ## Tests
 
