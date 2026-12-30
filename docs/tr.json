@@ -424,5 +424,17 @@
  "Light": "Açık",
  "Dark": "Koyu",
  "A rattle is a clue. Pick what you hear or feel, and see which part to check first and why.": "Takırtı bir ipucudur. Duyduğunu ya da hissettiğini seç, önce hangi parçaya ve neden bakılacağını gör.",
- "A workshop cannot open a job without a name, phone and plate, so these are required. E-mail is optional.": "Servis; ad, telefon ve plaka olmadan iş açamaz, bu yüzden bunlar zorunludur. E-posta isteğe bağlıdır."
+ "A workshop cannot open a job without a name, phone and plate, so these are required. E-mail is optional.": "Servis; ad, telefon ve plaka olmadan iş açamaz, bu yüzden bunlar zorunludur. E-posta isteğe bağlıdır.",
+ "RattleTrace does not answer. Start it again.": "RattleTrace cevap vermiyor. Yeniden başlat.",
+ "Something went wrong. Nothing was saved.": "Bir şey ters gitti. Hiçbir şey kaydedilmedi.",
+ "A saved record is damaged or was changed outside RattleTrace. Go back to your copy of customers.db.": "Kayıtlardan biri bozulmuş ya da RattleTrace dışında değiştirilmiş. customers.db dosyasının sakladığın kopyasına dön.",
+ "This customer's data": "Bu müşterinin verisi",
+ "The downloaded file is not locked. Anyone who has it can read it. Continue?": "İndirilen dosya kilitli değildir. Eline geçen herkes okuyabilir. Devam edilsin mi?",
+ "These records are made up, to show how the page looks. Remove them before you add your own.": "Bu kayıtlar uydurma, sayfanın nasıl göründüğünü göstermek için var. Kendi kayıtlarını eklemeden önce bunları sil.",
+ "Remove the made-up records": "Uydurma kayıtları sil",
+ "Nothing is kept here": "Burada hiçbir şey saklanmaz",
+ "This is the web version. It has no customer book and no records. What you type or measure stays in this browser tab and is gone when you close it.": "Bu, web sürümü. Müşteri defteri ve kayıt bölümü yok. Yazdıkların ve ölçtüklerin bu sekmede kalır, sekmeyi kapatınca silinir.",
+ "Get the full version for your own computer": "Kendi bilgisayarın için tam sürümü al",
+ "A brake disc drawn in tiny letters": "Minik harflerle çizilmiş bir fren diski",
+ "Baud": "Baud hızı"
 }
