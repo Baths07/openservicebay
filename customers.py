@@ -37,10 +37,17 @@ def connect():
     return closing(c)
 
 
+def private(path):
+    """Creates the file if needed and lets only this computer user read it. On Windows the folder decides."""
+    path.touch(mode=0o600)
+    path.chmod(0o600)
+
+
 def setup():
-    if not DB.exists():
-        with connect() as c:
-            c.executescript((ROOT / "customers.sql").read_text(encoding="utf-8"))
+    private(DB)
+    with connect() as c:
+        if not c.execute("SELECT 1 FROM sqlite_master WHERE name = 'user'").fetchone():
+            c.executescript("BEGIN;" + (ROOT / "customers.sql").read_text(encoding="utf-8") + "COMMIT;")
     with connect() as c, c:
         c.execute("DELETE FROM log WHERE time < ?", (cutoff(),))
 
@@ -97,30 +104,31 @@ def add_user(c, name, role, password, key):
 
 # ---- signing in
 def session(token, touch=True):
-    with guard:
-        for k in [k for k, s in sessions.items() if time.monotonic() - s["last"] > IDLE_MINUTES * 60]:
+    with guard:  # two clocks: on some systems the monotonic one stops while the computer sleeps
+        for k in [k for k, s in sessions.items() if max(time.monotonic() - s["last"], time.time() - s["last_wall"]) > IDLE_MINUTES * 60]:
             del sessions[k]
         s = sessions.get(token)
         if s and touch:
-            s["last"] = time.monotonic()
+            s["last"], s["last_wall"] = time.monotonic(), time.time()
         return s
 
 
 def start_session(name, role, key):
     token = secrets.token_urlsafe(32)
     with guard:
-        sessions[token] = {"user": name, "role": role, "key": key, "last": time.monotonic()}
+        sessions[token] = {"user": name, "role": role, "key": key, "last": time.monotonic(), "last_wall": time.time()}
     return token
 
 
 def check_password(name, password):
-    """Returns (role, data key). A wrong name and a wrong password look the same."""
+    """Returns (role, data key, salt). A wrong name and a wrong password look the same."""
     with guard:
         n, since = failures.get(name, (0, 0))
         if n >= MAX_TRIES and time.monotonic() - since < LOCK_MINUTES * 60:
             raise Problem(429, "Too many wrong tries. Wait 5 minutes.")
-        if len(failures) > 1000:
-            failures.clear()
+        if len(failures) > 1000:  # drop only old entries, so trying many names never lifts a running wait
+            for k in [k for k, f in failures.items() if time.monotonic() - f[1] >= LOCK_MINUTES * 60]:
+                del failures[k]
         failures[name] = (1 if n >= MAX_TRIES else n + 1, time.monotonic())  # counted before the check, cleared if it succeeds
     with connect() as c:
         u = c.execute("SELECT * FROM user WHERE name = ?", (name,)).fetchone()
@@ -135,14 +143,14 @@ def check_password(name, password):
         raise Problem(401, "Wrong name or password.")
     with guard:
         failures.pop(name, None)
-    return u["role"], key
+    return u["role"], key, u["salt"]
 
 
 # ---- customers
 def add_visit(c, key, customer_id, q):
     plate = re.sub(r"\s+", " ", text(q, "plate", 15)).upper()
     request, km = text(q, "request", 500), str(q.get("km", ""))
-    if not re.fullmatch(r"\d{1,7}", km, re.A):
+    if not re.fullmatch(r"\d{1,7}", km, re.A) or int(km) > 2_000_000:
         raise Problem(400, "Fill in the required fields.")
     vehicle = next((v["id"] for v in c.execute("SELECT * FROM vehicle WHERE customer_id = ?", (customer_id,)).fetchall()
                     if read(key, v, "vehicle", "plate").replace(" ", "") == plate.replace(" ", "")), None)
@@ -218,10 +226,14 @@ def handle(action, q, token):
         return {}, start_session(name, "Manager", key)
     if action == "login":
         name = text(q, "name", 40)
-        role, key = check_password(name, str(q.get("password", ""))[:200])
+        role, key, salt = check_password(name, str(q.get("password", ""))[:200])
+        with guard, connect() as c:  # the check is slow: the user may have been removed, or the password changed, meanwhile
+            if not c.execute("SELECT 1 FROM user WHERE name = ? AND salt = ?", (name, salt)).fetchone():
+                raise Problem(401, "Wrong name or password.")
+            token = start_session(name, role, key)
         with connect() as c, c:
             log(c, name, "Signed in")
-        return {}, start_session(name, role, key)
+        return {}, token
     if not s:
         raise Problem(401, "Sign in first.")
     if action in MANAGER_ONLY and s["role"] != "Manager":
@@ -244,9 +256,16 @@ def handle(action, q, token):
         return {}, None
     try:
         with connect() as c, c:
-            return act(c, action, q, user, key), None
-    except sqlite3.IntegrityError:
+            answer = act(c, action, q, user, key)
+    except (sqlite3.IntegrityError, sqlite3.ProgrammingError, sqlite3.InterfaceError):  # not in the list, or not text at all
         raise Problem(400, "Pick a value from the list.") from None
+    except InvalidTag:
+        raise Problem(500, "A saved record is damaged or was changed outside RattleTrace. Go back to your copy of customers.db.") from None
+    if action == "remove_user":  # after the removal is saved, so a sign-in at the same moment cannot slip through
+        with guard:
+            for k in [k for k, x in sessions.items() if x["user"] == str(q.get("name", ""))]:
+                del sessions[k]
+    return answer, None
 
 
 def act(c, action, q, user, key):
@@ -299,9 +318,6 @@ def act(c, action, q, user, key):
             raise Problem(400, "You cannot remove yourself.")
         c.execute("DELETE FROM user WHERE name = ?", (name,))
         log(c, user, "Removed user")
-        with guard:
-            for k in [k for k, x in sessions.items() if x["user"] == name]:
-                del sessions[k]
         return {}
     if action == "log":
         return {"rows": [dict(x) for x in c.execute("SELECT time, user, action, customer_id FROM log ORDER BY id DESC LIMIT 100")]}
