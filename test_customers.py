@@ -1,4 +1,4 @@
-import re, tempfile, unittest
+import os, re, tempfile, unittest
 from pathlib import Path
 
 import customers, server
@@ -37,8 +37,7 @@ class CustomersTest(unittest.TestCase):
     def test_swapped_or_changed_values_are_noticed(self):
         with customers.connect() as c, c:
             c.execute("UPDATE customer SET phone = name")
-        with self.assertRaises(customers.InvalidTag):
-            self.call("get", {"id": self.id})
+        self.refused(500, "get", {"id": self.id})
 
     def test_nothing_without_signing_in(self):
         source = Path(customers.__file__).read_text(encoding="utf-8")
@@ -54,6 +53,26 @@ class CustomersTest(unittest.TestCase):
         self.refused(429, "login", {"name": "Boss", "password": PASSWORD}, "")
         self.assertEqual(self.call("security")["wrong_passwords"], customers.MAX_TRIES)
 
+    def test_many_names_do_not_lift_the_wait(self):
+        customers.failures.update({f"name {i}": (1, customers.time.monotonic()) for i in range(1001)})
+        customers.failures["Boss"] = (customers.MAX_TRIES, customers.time.monotonic())
+        self.refused(401, "login", {"name": "Nobody", "password": "wrong"}, "")
+        self.refused(429, "login", {"name": "Boss", "password": PASSWORD}, "")
+
+    def test_user_removed_while_signing_in(self):
+        self.call("add_user", {"name": "Ann", "role": "Advisor", "password": PASSWORD})
+        original = customers.check_password
+        def removed_meanwhile(name, password):
+            answer = original(name, password)
+            self.call("remove_user", {"name": "Ann"})
+            return answer
+        customers.check_password = removed_meanwhile
+        try:
+            self.refused(401, "login", {"name": "Ann", "password": PASSWORD}, "")
+        finally:
+            customers.check_password = original
+        self.assertEqual(len(customers.sessions), 1)
+
     def test_advisor_limits(self):
         self.call("add_user", {"name": "Ann", "role": "Advisor", "password": PASSWORD})
         advisor = customers.handle("login", {"name": "Ann", "password": PASSWORD}, "")[1]
@@ -67,6 +86,26 @@ class CustomersTest(unittest.TestCase):
     def test_idle_sign_out(self):
         customers.sessions[self.manager]["last"] -= customers.IDLE_MINUTES * 60 + 1
         self.refused(401, "list")
+
+    def test_idle_sign_out_after_sleep(self):  # only the wall clock moved on
+        customers.sessions[self.manager]["last_wall"] -= customers.IDLE_MINUTES * 60 + 1
+        self.refused(401, "list")
+
+    @unittest.skipIf(os.name == "nt", "Windows uses the rights of the folder")
+    def test_only_this_user_can_read_the_file(self):
+        customers.DB.chmod(0o644)
+        customers.setup()
+        self.assertEqual(customers.DB.stat().st_mode & 0o777, 0o600)
+
+    def test_half_made_file_is_finished(self):
+        customers.DB = customers.DB.with_name("empty.db")
+        customers.DB.touch()
+        customers.setup()
+        self.assertTrue(customers.handle("state", {}, "")[0]["first"])
+
+    def test_same_text_is_never_locked_the_same_way(self):
+        key = customers.AESGCM.generate_key(256)
+        self.assertEqual(len({customers.lock(key, "same", "place")[:12] for _ in range(1000)}), 1000)
 
     def test_change_password(self):
         new = "another made-up password"
@@ -84,7 +123,7 @@ class CustomersTest(unittest.TestCase):
             self.assertEqual(len(self.call("list", {"search": search})["rows"]), n, search)
 
     def test_bad_values_refused(self):
-        for bad in ({"notice": False}, {"name": " "}, {"km": "-1"}, {"segment": "Tank"}, {"request": "x" * 501}, {"phone": None}):
+        for bad in ({"notice": False}, {"name": " "}, {"km": "-1"}, {"km": "2000001"}, {"segment": "Tank"}, {"segment": ["SUV"]}, {"request": "x" * 501}, {"phone": None}):
             self.refused(400, "add", {**CUSTOMER, **bad})
         self.assertEqual(self.call("security")["customers"], 1)
         self.refused(400, "add_user", {"name": "Ann", "role": "Advisor", "password": "short"})
