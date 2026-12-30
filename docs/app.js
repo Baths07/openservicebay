@@ -3,9 +3,9 @@ import { Elm, bleLine, simulatedLine, simulatedVibration, serialLine } from "./o
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], F = $("#f").elements;
 const E = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const api = async (path, v) => { const r = await fetch(path, v && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(v) }), j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error), { status: r.status }); return j; };
+const api = async (path, v) => { const r = await fetch(path, v && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(v) }).catch(() => { throw new Error("RattleTrace does not answer. Start it again."); }), j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error), { status: r.status }); return j; };
 const [GUIDE, CODES, TR] = await Promise.all(["guide.json", "codes.json", "tr.json"].map((f) => api(f)));
-let lang = "en", L = null, pages = null, lastId, elm = null, latest = {}, history = [], simulated = false, spectrum = null;
+let lang = navigator.language.startsWith("tr") ? "tr" : "en", L = null, pages = null, lastId, elm = null, latest = {}, history = [], simulated = false, spectrum = null;
 const t = (s) => (lang === "tr" && TR[s]) || s, fmt = (v, b = 1) => v.toLocaleString(lang, { maximumFractionDigits: b });
 const fillSelect = (e, l, b) => { const o = e.value; e.innerHTML = (b ? `<option value="">${E(t(b))}</option>` : "") + l.map((x) => `<option value="${E(x)}">${E(t(x))}</option>`).join(""); if (o && l.includes(o)) e.value = o; };
 const CONDITIONS = ["Always", "While braking", "When cold", "When hot", "At low speed", "At high speed", "In corners", "Over bumps"];
@@ -21,8 +21,8 @@ function updateCauses() { if (L) fillSelect(F.cause, L.guide[F.system.value][F.s
 function openGuide(system, symptom, code = "") { $("#code").value = code; F.system.value = system; updateSymptoms(); F.symptom.value = symptom; updateCauses(); showTab("guide"); }
 F.system.onchange = updateSymptoms; F.symptom.onchange = updateCauses; F.condition.onchange = showCauses;
 $("#code").oninput = () => { const k = CODES[$("#code").value.trim().toUpperCase()]; if (k) { F.system.value = k.system; updateSymptoms(); F.symptom.value = k.symptom; updateCauses(); } else showCauses(); };
-$("#f").onsubmit = async (e) => { e.preventDefault(); if (!L) return; try { lastId = (await api("api/add", Object.fromEntries(new FormData(e.target)))).id; $("#saveStatus").textContent = t("Saved."); $("#undo").hidden = false; } catch (h) { $("#saveStatus").textContent = t("Could not save:") + " " + h.message; } };
-$("#undo").onclick = async () => { await api("api/undo", { id: lastId }); $("#saveStatus").textContent = t("Record deleted."); $("#undo").hidden = true; };
+$("#f").onsubmit = async (e) => { e.preventDefault(); if (!L) return; try { lastId = (await api("api/add", Object.fromEntries(new FormData(e.target)))).id; $("#saveStatus").textContent = t("Saved."); $("#undo").hidden = false; } catch (h) { $("#saveStatus").textContent = t("Could not save:") + " " + t(h.message); } };
+$("#undo").onclick = async () => { try { await api("api/undo", { id: lastId }); $("#saveStatus").textContent = t("Record deleted."); $("#undo").hidden = true; } catch (h) { $("#saveStatus").textContent = t(h.message); } };
 
 // ---- live OBD
 const status = (m) => ($("#obdStatus").textContent = m);
@@ -97,20 +97,25 @@ function renderCalculations() {
 // ---- summary (local server only)
 const bars = (b, s) => { const m = s.rows[0]?.n || 1; return `<section class="card"><h2>${E(t(b))}</h2>${s.rows.map((x) => `<div class="c"><span>${E(t(x.name))}</span><span><i style="width:${(x.n / m) * 100}%"></i></span><b>${x.n}</b></div>`).join("")}${s.hidden ? `<p class="note">${E(t("Small groups are hidden."))}</p>` : ""}</section>`; };
 async function renderSummary() {
-  const r = await api("api/summary", { system: $("#sumSystem").value, symptom: $("#sumSymptom").value, segment: $("#sumVehicle").value }), stat = (v, a) => `<div class="card"><div class="big">${v}</div>${E(a)}</div>`, hours = (v) => v == null ? "–" : `${fmt(v)} ${t("h")}`;
+  let r;
+  try { r = await api("api/summary", { system: $("#sumSystem").value, symptom: $("#sumSymptom").value, segment: $("#sumVehicle").value }); } catch (h) { $("#summaryBody").innerHTML = `<p class="empty">${E(t(h.message))}</p>`; return; }
+  $("#samples").hidden = !r.samples;
+  const stat = (v, a) => `<div class="card"><div class="big">${v}</div>${E(a)}</div>`, hours = (v) => v == null ? "–" : `${fmt(v)} ${t("h")}`;
   $("#summaryBody").innerHTML = r.n === null ? `<p class="empty">${E(t("Fewer than 5 records match, so nothing is shown."))}</p>` : `<div class="stats">${stat(r.n, t("records (approx.)"))}${stat(hours(r.stay_hours), t("typical stay"))}${stat(hours(r.labour_hours), t("typical labour"))}${stat(hours(r.stay_hours_waiting), t("typical stay when waiting"))}</div><div class="columns">${bars("Causes found", r.cause)}<div class="side">${bars("Reason for waiting", r.wait_reason)}${bars("Vehicle type", r.segment)}</div></div>`;
 }
 $("#sumSystem").onchange = () => { fillSelect($("#sumSymptom"), $("#sumSystem").value ? Object.keys(GUIDE[$("#sumSystem").value]) : [], "All symptoms"); renderSummary(); }; $("#sumSymptom").onchange = $("#sumVehicle").onchange = renderSummary;
+
+$("#removeSamples").onclick = async () => { try { await api("api/remove_samples", {}); } catch { /* renderSummary shows the reason */ } await renderSummary(); };
 
 // ---- general
 function showTab(name) { $$("main").forEach((m) => (m.hidden = m.id !== name)); $$("[data-s]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.s === name)); if (name === "summary") renderSummary(); if (name === "customers") pages.render(); if (name === "security") pages?.renderSecurity(); scrollTo(0, 0); }
 $("#newRecord").onclick = () => { showTab("guide"); $("#recordForm").scrollIntoView({ block: "center" }); };
 $$("[data-s]").forEach((b) => (b.onclick = () => showTab(b.dataset.s)));
 document.addEventListener("click", (e) => { const a = e.target.closest("[data-open]"); if (a) openGuide(...a.dataset.open.split("|")); });
-$$("[data-t]").forEach((e) => (e.dataset.t = e.textContent.trim()));
+$$("[data-t]").forEach((e) => (e.dataset.t = e.textContent.trim())); $$("[aria-label]").forEach((e) => (e.dataset.l = e.getAttribute("aria-label")));
 function applyLanguage() {
   document.documentElement.lang = lang; $("#lang").textContent = lang === "tr" ? "EN" : "TR"; themeLabel();
-  $$("[data-t]").forEach((e) => (e.textContent = t(e.dataset.t)));
+  $$("[data-t]").forEach((e) => (e.textContent = t(e.dataset.t))); $$("[data-l]").forEach((e) => e.setAttribute("aria-label", t(e.dataset.l)));
   fillSelect(F.system, Object.keys(GUIDE)); fillSelect(F.condition, CONDITIONS); if (L) for (const a of ["segment", "km", "wait_reason"]) fillSelect(F[a], L[a]);
   fillSelect($("#sumSystem"), Object.keys(GUIDE), "All systems"); fillSelect($("#sumSymptom"), $("#sumSystem").value ? Object.keys(GUIDE[$("#sumSystem").value]) : [], "All symptoms"); if (L) fillSelect($("#sumVehicle"), L.segment, "All vehicle types");
   updateSymptoms(); renderCalculations(); renderGauges(); for (const i of ["vibration", "codes"]) $("#" + i).innerHTML = ""; if (L && !$("#summary").hidden) renderSummary(); if (!$("#customers").hidden) pages.render(); if (!$("#security").hidden) pages?.renderSecurity();
@@ -119,5 +124,5 @@ const isDark = () => (document.documentElement.dataset.theme || (matchMedia("(pr
 const themeLabel = () => ($("#theme").textContent = isDark() ? t("Light") : t("Dark"));
 $("#theme").onclick = () => { document.documentElement.dataset.theme = isDark() ? "light" : "dark"; themeLabel(); if (spectrum) draw(); };
 $("#lang").onclick = () => { lang = lang === "tr" ? "en" : "tr"; applyLanguage(); };
-try { L = await api("api/lists"); pages = (await import("./customers.js")).customerPages({ $, E, t, api, lists: L, fillSelect }); $$(".local-only").forEach((e) => { e.hidden = false; e.disabled = false; }); } catch { /* web version: no records */ }
+try { L = await api("api/lists"); pages = (await import("./customers.js")).customerPages({ $, E, t, api, lists: L, fillSelect }); $$(".local-only").forEach((e) => { e.hidden = false; e.disabled = false; }); } catch { $$(".web-only").forEach((e) => (e.hidden = false)); /* web version: no records */ }
 applyLanguage();
