@@ -15,5 +15,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: pip install -r requirements.txt
       - run: python -m unittest
       - run: node --test test/core.test.mjs

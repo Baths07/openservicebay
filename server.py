@@ -1,10 +1,13 @@
-"""RattleTrace: workshop records without customer data. Runs on this computer only.
-Every field is picked from a fixed list; there is no free text. Sample records are randomly generated."""
+"""RattleTrace local server. Runs on this computer only.
+Fault records hold no customer data: every field is picked from a fixed list. Sample records are randomly generated.
+Customer records are separate and encrypted; see customers.py."""
 import json, random, secrets, sqlite3, statistics, sys, threading, webbrowser
 from contextlib import closing
 from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+import customers
 
 ROOT = Path(__file__).resolve().parent
 DB = ROOT / "records.db"
@@ -131,17 +134,19 @@ def summarise(q):
 
 
 TYPES = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json"}
-FILES = {"/" + f: ROOT / "docs" / f for f in ("index.html", "style.css", "app.js", "core.js", "obd.js", "guide.json", "codes.json", "tr.json")}
+FILES = {"/" + f: ROOT / "docs" / f for f in ("index.html", "style.css", "app.js", "customers.js", "core.js", "obd.js", "guide.json", "codes.json", "tr.json")}
 FILES["/"] = FILES["/index.html"]
 
 
 class Handler(BaseHTTPRequestHandler):
-    def reply(self, status, body, content_type="application/json; charset=utf-8"):
+    def reply(self, status, body, content_type="application/json; charset=utf-8", cookie=None):
         b = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
         self.send_response(status)
         for a, d in {"Content-Type": content_type, "Content-Length": str(len(b)), "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
                      "Content-Security-Policy": "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'"}.items():
             self.send_header(a, d)
+        if cookie is not None:  # page scripts cannot read it, other sites cannot send it
+            self.send_header("Set-Cookie", f"rt_session={cookie}; Path=/api/customers; HttpOnly; SameSite=Strict" + ("" if cookie else "; Max-Age=0"))
         self.end_headers(); self.wfile.write(b)
 
     def is_local(self):  # refuse requests coming from other sites
@@ -170,6 +175,10 @@ class Handler(BaseHTTPRequestHandler):
             q = json.loads(body)
             if not isinstance(q, dict):
                 raise ValueError("bad request format")
+            if self.path.startswith("/api/customers/"):
+                token = next((x.strip()[11:] for x in self.headers.get("Cookie", "").split(";") if x.strip().startswith("rt_session=")), "")
+                answer, cookie = customers.handle(self.path[15:], q, token)
+                return self.reply(200, answer, cookie=cookie)
             if self.path == "/api/summary":
                 return self.reply(200, summarise(q))
             if self.path == "/api/add":
@@ -181,6 +190,8 @@ class Handler(BaseHTTPRequestHandler):
                 with connect() as c, c:
                     n = c.execute("DELETE FROM record WHERE id = ?", (str(q["id"]),)).rowcount
                 return self.reply(200, {"deleted": n})
+        except customers.Problem as e:
+            return self.reply(e.status, {"error": str(e)})
         except (ValueError, KeyError, TypeError, OverflowError) as e:
             return self.reply(400, {"error": str(e)})
         self.reply(404, {"error": "not found"})
@@ -191,6 +202,7 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     setup()
+    customers.setup()
     s = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     print(f"RattleTrace is running: http://127.0.0.1:{PORT}\nClose this window to stop.")
     if "--quiet" not in sys.argv:

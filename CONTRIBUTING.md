@@ -19,14 +19,18 @@ English text is the key and `docs/tr.json` holds the Turkish translation.
 
 | File | Contents |
 |---|---|
-| `server.py` | local server and database |
+| `server.py` | local server and fault records |
+| `customers.py` | customer records, passwords and encryption |
+| `customers.sql` | tables of the customer database |
 | `docs/core.js` | calculations and vibration analysis |
 | `docs/obd.js` | OBD adapter |
 | `docs/app.js` | interface |
+| `docs/customers.js` | customer screens |
 | `docs/codes.json` | fault codes |
 
 ## Rules
 
 - The OBD side only reads. Changes that write to the car, clear codes or read the VIN are not accepted.
-- No free text fields in records.
+- No free text and no customer details in fault records.
+- Customer details are always encrypted before they are saved. Never put real customers in tests, screenshots or issues.
 - Do not copy from closed manufacturer documents.
