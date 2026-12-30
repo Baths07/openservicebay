@@ -22,6 +22,7 @@ English text is the key and `docs/tr.json` holds the Turkish translation.
 | `server.py` | local server and fault records |
 | `customers.py` | customer records, passwords and encryption |
 | `customers.sql` | tables of the customer database |
+| `start.bat`, `start.sh` | one-step start |
 | `docs/core.js` | calculations and vibration analysis |
 | `docs/obd.js` | OBD adapter |
 | `docs/app.js` | interface |
