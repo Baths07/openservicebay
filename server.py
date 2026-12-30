@@ -1,7 +1,7 @@
 """RattleTrace local server. Runs on this computer only.
 Fault records hold no customer data: every field is picked from a fixed list. Sample records are randomly generated.
 Customer records are separate and encrypted; see customers.py."""
-import json, random, secrets, sqlite3, statistics, sys, threading, webbrowser
+import json, os, random, secrets, socket, sqlite3, statistics, sys, threading, webbrowser
 from contextlib import closing
 from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -14,6 +14,7 @@ DB = ROOT / "records.db"
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 8765
 KEEP_MONTHS = 24   # months; older records are deleted at startup
 MIN_GROUP = 5         # smaller groups are hidden, counts are rounded to 5
+SAMPLE = "sample-"    # id prefix of the made-up records that fill the page at first
 
 GUIDE = json.loads((ROOT / "docs" / "guide.json").read_text(encoding="utf-8"))
 SEGMENT = ["Small", "Medium", "Large", "SUV", "Light commercial", "Electric"]
@@ -60,8 +61,8 @@ def validate(q):
     return {**q, "stay_hours": round(stay_hours), "labour_hours": round(labour_hours * 2) / 2}
 
 
-def insert(c, q, month):
-    k = {"id": secrets.token_hex(8), "month": month, **q}
+def insert(c, q, month, prefix=""):
+    k = {"id": prefix + secrets.token_hex(8), "month": month, **q}
     c.execute(f"INSERT INTO record({','.join(k)}) VALUES({','.join(':' + a for a in k)})", k)
     return k["id"]
 
@@ -88,6 +89,7 @@ def migrate(c):
 
 def setup():
     is_new = not DB.exists()
+    customers.private(DB)
     with connect() as c, c:
         if is_new:
             c.execute(schema())
@@ -101,7 +103,7 @@ def setup():
                 insert(c, {"segment": r.choice(SEGMENT), "km": r.choice(KM), "system": system, "symptom": symptom,
                          "condition": "Always" if is_service else r.choice(n["conditions"]), "cause": n["name"] if is_service or r.random() < .85 else r.choice(EXTRA_CAUSES),
                          "wait_reason": wait_reason, "stay_hours": r.randint(2, 8) if wait_reason == "Did not wait" else r.randint(20, 140),
-                         "labour_hours": r.choice([.5, 1, 1, 1.5, 2, 3])}, months_ago(r.randrange(12)))
+                         "labour_hours": r.choice([.5, 1, 1, 1.5, 2, 3])}, months_ago(r.randrange(12)), SAMPLE)
         elif c.execute("SELECT sql FROM sqlite_master WHERE name = 'record'").fetchone()[0] != schema():
             migrate(c)
         c.execute("DELETE FROM record WHERE month < ?", (months_ago(KEEP_MONTHS),))
@@ -118,8 +120,9 @@ def summarise(q):
             where.append(f"{a} = ?"); values.append(str(q[a]))
     with connect() as c:
         l = c.execute("SELECT * FROM record" + (" WHERE " + " AND ".join(where) if where else ""), values).fetchall()
+        samples = c.execute("SELECT EXISTS(SELECT 1 FROM record WHERE id LIKE ?)", (SAMPLE + "%",)).fetchone()[0] == 1
     if len(l) < MIN_GROUP:
-        return {"n": None}
+        return {"n": None, "samples": samples}
 
     def tally(a):
         s = {}
@@ -128,7 +131,7 @@ def summarise(q):
         shown = [{"name": k, "n": round_count(v)} for k, v in sorted(s.items(), key=lambda i: -i[1]) if v >= MIN_GROUP]
         return {"rows": shown, "hidden": len(shown) < len(s)}
     waiting = [x["stay_hours"] for x in l if x["wait_reason"] != "Did not wait"]
-    return {"n": round_count(len(l)), "cause": tally("cause"), "segment": tally("segment"), "wait_reason": tally("wait_reason"),
+    return {"n": round_count(len(l)), "samples": samples, "cause": tally("cause"), "segment": tally("segment"), "wait_reason": tally("wait_reason"),
             "stay_hours": round(statistics.median(x["stay_hours"] for x in l)), "labour_hours": round(statistics.median(x["labour_hours"] for x in l), 1),
             "stay_hours_waiting": round(statistics.median(waiting)) if len(waiting) >= MIN_GROUP else None}
 
@@ -191,21 +194,52 @@ class Handler(BaseHTTPRequestHandler):
                 with connect() as c, c:
                     n = c.execute("DELETE FROM record WHERE id = ?", (str(q["id"]),)).rowcount
                 return self.reply(200, {"deleted": n})
+            if self.path == "/api/remove_samples":
+                with connect() as c, c:
+                    c.execute("DELETE FROM record WHERE id LIKE ?", (SAMPLE + "%",))
+                return self.reply(200, {})
         except customers.Problem as e:
             return self.reply(e.status, {"error": str(e)})
         except (ValueError, KeyError, TypeError, OverflowError) as e:
             return self.reply(400, {"error": str(e)})
+        except Exception as e:  # answer in plain words; the kind of error goes to the server window, never its content
+            print(f"Error in {self.path[:60]!a}: {type(e).__name__}", file=sys.stderr)
+            return self.reply(500, {"error": "Something went wrong. Nothing was saved."})
         self.reply(404, {"error": "not found"})
 
     def log_message(self, *a):  # keep no request log
         pass
 
 
+class Server(ThreadingHTTPServer):
+    """Takes the port for itself. Windows would otherwise let two programs share one port."""
+    allow_reuse_address = os.name != "nt"
+    allow_reuse_port = False
+
+    def server_bind(self):
+        if os.name == "nt":
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
+def main():
+    address = f"http://127.0.0.1:{PORT}"
+    try:
+        s = Server(("127.0.0.1", PORT), Handler)
+    except (OSError, OverflowError):
+        raise SystemExit(f"Port {PORT} cannot be used. RattleTrace may already be running: open {address}\n"
+                         "If it is not, put another port number at the end, for example: python server.py 8770 (or start.bat 8770)") from None
+    with s:
+        setup()
+        customers.setup()
+        print(f"RattleTrace is running: {address}\nClose this window to stop.", flush=True)
+        if "--quiet" not in sys.argv:
+            threading.Timer(.6, webbrowser.open, (address,)).start()
+        try:
+            s.serve_forever()
+        except KeyboardInterrupt:
+            print("Stopped.")
+
+
 if __name__ == "__main__":
-    setup()
-    customers.setup()
-    s = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
-    print(f"RattleTrace is running: http://127.0.0.1:{PORT}\nClose this window to stop.")
-    if "--quiet" not in sys.argv:
-        threading.Timer(.6, webbrowser.open, (f"http://127.0.0.1:{PORT}",)).start()
-    s.serve_forever()
+    main()
