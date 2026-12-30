@@ -76,9 +76,9 @@ $("#measure").onclick = async () => {
   } catch (h) { $("#measureStatus").textContent = h.message; } finally { b.disabled = false; }
 };
 function draw() {
-  const c = $("#canvas"), x = c.getContext("2d"), l = spectrum.bins, m = Math.max(...l.map((p) => Math.sqrt(p.g))), a = l[0].hz, s = l.at(-1).hz - a, X = (h) => 10 + ((h - a) / s) * 780;
-  c.hidden = false; x.clearRect(0, 0, 800, 240); x.fillStyle = "#2f8a7e"; for (const p of l) { const h = (Math.sqrt(p.g) / m) * 190; x.fillRect(X(p.hz) - 1.5, 205 - h, 3, h); }
-  x.fillStyle = "#55504a"; x.font = "20px Georgia"; x.textAlign = "center"; for (let h = 5; h < l.at(-1).hz; h += 5) x.fillText(h + " Hz", X(h), 232);
+  const ink = getComputedStyle($("#canvas")).color, c = $("#canvas"), x = c.getContext("2d"), l = spectrum.bins, m = Math.max(...l.map((p) => Math.sqrt(p.g))), a = l[0].hz, s = l.at(-1).hz - a, X = (h) => 10 + ((h - a) / s) * 780;
+  c.hidden = false; x.clearRect(0, 0, 800, 240); x.fillStyle = ink; for (const p of l) { const h = (Math.sqrt(p.g) / m) * 190; x.fillRect(X(p.hz) - 1.5, 205 - h, 3, h); }
+  x.font = "22px Fraunces, Georgia"; x.textAlign = "center"; for (let h = 5; h < l.at(-1).hz; h += 5) x.fillText(h + " Hz", X(h), 232);
 }
 
 // ---- calculations
@@ -90,14 +90,14 @@ const CALCULATIONS = [
   { name: "Bolt preload", g: [["Torque (Nm)", "torque", 120], ["Diameter (mm)", "diameter", 14], ["Torque coefficient K", "k", 0.2]], f: (v) => fmt(calc.bolt(v)) + " kN", k: "F = T / (K·d) · Shigley 8" },
   { name: "Spring stress", g: [["Force (N)", "force", 3000], ["Mean diameter (mm)", "meanDiameter", 120], ["Wire diameter (mm)", "wire", 12]], f: (v) => fmt(calc.spring(v), 0) + " MPa", k: "τ = KB·8FD / (πd³) · Shigley 10" }];
 function renderCalculations() {
-  $("#calcCards").innerHTML = CALCULATIONS.map((h, i) => `<section class="card glass" data-h="${i}"><h2>${E(t(h.name))}</h2><div class="fields">${h.g.map(([a, k, v]) => `<label>${E(t(a))}<input type="number" step="any" min="0" name="${k}" value="${v}"></label>`).join("")}</div><div class="result"></div><p class="note">${E(h.k)}</p></section>`).join("");
+  $("#calcCards").innerHTML = CALCULATIONS.map((h, i) => `<section class="card" data-h="${i}"><h2>${E(t(h.name))}</h2><div class="fields">${h.g.map(([a, k, v]) => `<label>${E(t(a))}<input type="number" step="any" min="0" name="${k}" value="${v}"></label>`).join("")}</div><div class="result"></div><p class="note">${E(h.k)}</p></section>`).join("");
   $$("[data-h]").forEach((s) => { const y = () => { const v = Object.fromEntries([...s.querySelectorAll("input")].map((i) => [i.name, +i.value])); s.querySelector(".result").textContent = Object.values(v).every((x) => x > 0 && Number.isFinite(x)) ? CALCULATIONS[s.dataset.h].f(v) : "–"; }; s.oninput = y; y(); });
 }
 
 // ---- summary (local server only)
-const bars = (b, s) => { const m = s.rows[0]?.n || 1; return `<section class="card glass"><h2>${E(t(b))}</h2>${s.rows.map((x) => `<div class="c"><span>${E(t(x.name))}</span><span><i style="width:${(x.n / m) * 100}%"></i></span><b>${x.n}</b></div>`).join("")}${s.hidden ? `<p class="note">${E(t("Small groups are hidden."))}</p>` : ""}</section>`; };
+const bars = (b, s) => { const m = s.rows[0]?.n || 1; return `<section class="card"><h2>${E(t(b))}</h2>${s.rows.map((x) => `<div class="c"><span>${E(t(x.name))}</span><span><i style="width:${(x.n / m) * 100}%"></i></span><b>${x.n}</b></div>`).join("")}${s.hidden ? `<p class="note">${E(t("Small groups are hidden."))}</p>` : ""}</section>`; };
 async function renderSummary() {
-  const r = await api("api/summary", { system: $("#sumSystem").value, symptom: $("#sumSymptom").value, segment: $("#sumVehicle").value }), stat = (v, a) => `<div class="card glass"><div class="big">${v}</div>${E(a)}</div>`, hours = (v) => v == null ? "–" : `${fmt(v)} ${t("h")}`;
+  const r = await api("api/summary", { system: $("#sumSystem").value, symptom: $("#sumSymptom").value, segment: $("#sumVehicle").value }), stat = (v, a) => `<div class="card"><div class="big">${v}</div>${E(a)}</div>`, hours = (v) => v == null ? "–" : `${fmt(v)} ${t("h")}`;
   $("#summaryBody").innerHTML = r.n === null ? `<p class="empty">${E(t("Fewer than 5 records match, so nothing is shown."))}</p>` : `<div class="stats">${stat(r.n, t("records (approx.)"))}${stat(hours(r.stay_hours), t("typical stay"))}${stat(hours(r.labour_hours), t("typical labour"))}${stat(hours(r.stay_hours_waiting), t("typical stay when waiting"))}</div><div class="columns">${bars("Causes found", r.cause)}<div class="side">${bars("Reason for waiting", r.wait_reason)}${bars("Vehicle type", r.segment)}</div></div>`;
 }
 $("#sumSystem").onchange = () => { fillSelect($("#sumSymptom"), $("#sumSystem").value ? Object.keys(GUIDE[$("#sumSystem").value]) : [], "All symptoms"); renderSummary(); }; $("#sumSymptom").onchange = $("#sumVehicle").onchange = renderSummary;
@@ -109,12 +109,15 @@ $$("[data-s]").forEach((b) => (b.onclick = () => showTab(b.dataset.s)));
 document.addEventListener("click", (e) => { const a = e.target.closest("[data-open]"); if (a) openGuide(...a.dataset.open.split("|")); });
 $$("[data-t]").forEach((e) => (e.dataset.t = e.textContent.trim()));
 function applyLanguage() {
-  document.documentElement.lang = lang; $("#lang").textContent = lang === "tr" ? "EN" : "TR";
+  document.documentElement.lang = lang; $("#lang").textContent = lang === "tr" ? "EN" : "TR"; themeLabel();
   $$("[data-t]").forEach((e) => (e.textContent = t(e.dataset.t)));
   fillSelect(F.system, Object.keys(GUIDE)); fillSelect(F.condition, CONDITIONS); if (L) for (const a of ["segment", "km", "wait_reason"]) fillSelect(F[a], L[a]);
   fillSelect($("#sumSystem"), Object.keys(GUIDE), "All systems"); fillSelect($("#sumSymptom"), $("#sumSystem").value ? Object.keys(GUIDE[$("#sumSystem").value]) : [], "All symptoms"); if (L) fillSelect($("#sumVehicle"), L.segment, "All vehicle types");
   updateSymptoms(); renderCalculations(); renderGauges(); for (const i of ["vibration", "codes"]) $("#" + i).innerHTML = ""; if (L && !$("#summary").hidden) renderSummary(); if (!$("#customers").hidden) pages.render(); if (!$("#security").hidden) pages?.renderSecurity();
 }
+const isDark = () => (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+const themeLabel = () => ($("#theme").textContent = isDark() ? t("Light") : t("Dark"));
+$("#theme").onclick = () => { document.documentElement.dataset.theme = isDark() ? "light" : "dark"; themeLabel(); if (spectrum) draw(); };
 $("#lang").onclick = () => { lang = lang === "tr" ? "en" : "tr"; applyLanguage(); };
 try { L = await api("api/lists"); pages = (await import("./customers.js")).customerPages({ $, E, t, api, lists: L, fillSelect }); $$(".local-only").forEach((e) => { e.hidden = false; e.disabled = false; }); } catch { /* web version: no records */ }
 applyLanguage();

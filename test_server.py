@@ -26,7 +26,7 @@ class ServerTest(unittest.TestCase):
         r = urllib.request.Request(f"http://127.0.0.1:{server.PORT}{path}", body, {"Content-Type": "application/json", **headers})
         try:
             with urllib.request.urlopen(r, timeout=5) as y:
-                return y.status, y.read().decode()
+                return y.status, y.read().decode(errors="replace")  # images and fonts are served too
         except urllib.error.HTTPError as e:
             with e:
                 return e.code, e.read().decode()

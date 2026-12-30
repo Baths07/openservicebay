@@ -12,7 +12,7 @@ export function customerPages({ $, E, t, api, lists, fillSelect }) {
   const button = (label, act, cls = "") => `<button type="button" class="${cls}" data-act="${act}">${E(t(label))}</button>`;
   const say = (m) => { const e = box.querySelector(".message"); if (e) e.textContent = m; };
   const message = '<p class="message" role="status"></p>';
-  const form = (name, title, inner, submit, extra = "") => `<form class="card glass" data-form="${name}"><h2>${E(t(title))}</h2><div class="fields">${inner}</div><div class="actions"><button class="primary">${E(t(submit))}</button>${extra}</div>${message}</form>`;
+  const form = (name, title, inner, submit, extra = "") => `<form class="card" data-form="${name}"><h2>${E(t(title))}</h2><div class="fields">${inner}</div><div class="actions"><button class="primary">${E(t(submit))}</button>${extra}</div>${message}</form>`;
 
   async function run(work) {
     try { await work(); } catch (h) {
@@ -28,14 +28,14 @@ export function customerPages({ $, E, t, api, lists, fillSelect }) {
   async function rows() {
     const r = await call("list", { search }), target = box.querySelector("#rows");
     if (!target) return;
-    target.innerHTML = r.rows.map((k) => `<button type="button" class="row glass" data-act="open" data-id="${E(k.id)}"><b>${E(k.name)}</b><span>${E(k.plate)}</span><span>${E(k.phone)}</span><span>${E(k.day)}</span><em>${E(t(k.status))}</em>${k.due ? `<em class="due">${E(t("Time to delete?"))}</em>` : ""}</button>`).join("") ||
+    target.innerHTML = r.rows.map((k) => `<button type="button" class="row" data-act="open" data-id="${E(k.id)}"><b>${E(k.name)}</b><span>${E(k.plate)}</span><span>${E(k.phone)}</span><span>${E(k.day)}</span><em>${E(t(k.status))}</em>${k.due ? `<em class="due">${E(t("Time to delete?"))}</em>` : ""}</button>`).join("") ||
       `<p class="empty">${E(search ? t("Nobody found.") : t("No customers yet."))}</p>${search ? "" : button("Add 3 made-up customers to try it", "samples", "secondary")}`;
   }
 
   async function render() {
     if (!$("#customers") || $("#customers").hidden) return;
     me = await call("state");
-    if (!me.ready) { box.innerHTML = `<section class="card glass"><p>${E(t("One extra package is needed to lock customer data. Run this, then start the server again:"))}</p><p><code>pip install -r requirements.txt</code></p></section>`; return; }
+    if (!me.ready) { box.innerHTML = `<section class="card"><p>${E(t("One extra package is needed to lock customer data. Run this, then start the server again:"))}</p><p><code>pip install -r requirements.txt</code></p></section>`; return; }
     if (!me.user) {
       box.innerHTML = me.first
         ? form("first_user", "Create the first manager", field("Name", "name", 'maxlength="40" required') + secret("Password (at least 12 characters)", "password", "new"), "Create", "").replace("</form>", `<p class="caution">${E(t("Write this password down somewhere safe. If every password is lost, nobody can open the customer records again."))}</p></form>`)
@@ -48,16 +48,16 @@ export function customerPages({ $, E, t, api, lists, fillSelect }) {
       const k = await call("get", { id: open });
       box.innerHTML = bar() + `<div class="columns"><div class="side">` + form("edit", "Customer", field("Full name", "name", 'maxlength="80" required') + field("Phone", "phone", 'type="tel" maxlength="25" required') + field("E-mail (optional)", "email", 'maxlength="100"'), "Save changes",
         me.role === "Manager" ? button("Download this customer's data", "export") + button("Delete customer", "delete") : "").replace("</form>", `<p class="note">${E(t("Privacy notice given:"))} ${E(k.notice_date)}</p></form>`) +
-        form("add_visit", "New visit", visitFields(), "Add visit") + `</div><section class="card glass"><h2>${E(t("Visits"))}</h2>${k.visits.map((v) => `<div class="n"><b>${E(v.plate)}</b> <span>${E(v.day)}</span><span>${E(v.km)} km</span><span>${E(t(v.segment))}</span><p>${E(v.request)}</p><select data-visit="${E(v.id)}" aria-label="${E(t("Status"))}">${STATUS.map((s) => `<option value="${s}"${s === v.status ? " selected" : ""}>${E(t(s))}</option>`).join("")}</select></div>`).join("")}</section></div>`;
+        form("add_visit", "New visit", visitFields(), "Add visit") + `</div><section class="card"><h2>${E(t("Visits"))}</h2>${k.visits.map((v) => `<div class="n"><b>${E(v.plate)}</b> <span>${E(v.day)}</span><span>${E(v.km)} km</span><span>${E(t(v.segment))}</span><p>${E(v.request)}</p><select data-visit="${E(v.id)}" aria-label="${E(t("Status"))}">${STATUS.map((s) => `<option value="${s}"${s === v.status ? " selected" : ""}>${E(t(s))}</option>`).join("")}</select></div>`).join("")}</section></div>`;
       const f = box.querySelector("[data-form=edit]").elements; for (const a of ["name", "phone", "email"]) f[a].value = k[a];
       const v = box.querySelector("[data-form=add_visit]").elements; v.plate.value = k.visits[0].plate;
     } else if (view === "users") {
       const r = await call("users");
       box.innerHTML = bar() + `<div class="columns">` + form("add_user", "Add a user", field("Name", "name", 'maxlength="40" required') + secret("Password (at least 12 characters)", "password", "new") + `<label><span>${E(t("Role"))}</span><select name="role"><option value="Advisor">${E(t("Advisor"))}</option><option value="Manager">${E(t("Manager"))}</option></select></label>`, "Add") +
-        `<section class="card glass"><h2>${E(t("Users"))}</h2>${r.rows.map((u) => `<div class="n"><b>${E(u.name)}</b><em>${E(t(u.role))}</em>${u.name === me.user ? "" : `<div class="actions"><button type="button" data-act="remove" data-id="${E(u.name)}">${E(t("Remove"))}</button></div>`}</div>`).join("")}<p class="note">${E(t("Advisors add and edit. Only managers delete, download, and manage users."))}</p></section></div>`;
+        `<section class="card"><h2>${E(t("Users"))}</h2>${r.rows.map((u) => `<div class="n"><b>${E(u.name)}</b><em>${E(t(u.role))}</em>${u.name === me.user ? "" : `<div class="actions"><button type="button" data-act="remove" data-id="${E(u.name)}">${E(t("Remove"))}</button></div>`}</div>`).join("")}<p class="note">${E(t("Advisors add and edit. Only managers delete, download, and manage users."))}</p></section></div>`;
     } else if (view === "log") {
       const r = await call("log");
-      box.innerHTML = bar() + `<section class="card glass"><h2>${E(t("Who did what?"))}</h2><div class="scroll"><table>${r.rows.map((x) => `<tr><td>${E(x.time)}</td><td>${E(x.user)}</td><td>${E(t(x.action))}</td><td>${E(x.customer_id)}</td></tr>`).join("")}</table></div><p class="note">${E(t("The last 100 actions. Customer names are not written here, only the record number."))}</p></section>`;
+      box.innerHTML = bar() + `<section class="card"><h2>${E(t("Who did what?"))}</h2><div class="scroll"><table>${r.rows.map((x) => `<tr><td>${E(x.time)}</td><td>${E(x.user)}</td><td>${E(t(x.action))}</td><td>${E(x.customer_id)}</td></tr>`).join("")}</table></div><p class="note">${E(t("The last 100 actions. Customer names are not written here, only the record number."))}</p></section>`;
     } else if (view === "mine") box.innerHTML = bar() + form("password", "My password", secret("Old password", "old", "current") + secret("New password (at least 12 characters)", "password", "new"), "Change");
     else { box.innerHTML = bar() + `<div class="filters"><input id="search" type="search" maxlength="80" autocomplete="off" placeholder="${E(t("Search by name, phone or plate"))}" aria-label="${E(t("Search by name, phone or plate"))}"></div><div id="rows" aria-live="polite"></div>${message}`; $("#search").value = search; await rows(); }
     box.querySelectorAll("select[name=segment]").forEach((e) => fillSelect(e, lists.segment));
@@ -96,9 +96,9 @@ export function customerPages({ $, E, t, api, lists, fillSelect }) {
   async function renderSecurity() {
     const s = $("#securityNow");
     try {
-      const r = await call("security"), stat = (n, a) => `<div class="card glass"><div class="big">${n}</div>${E(t(a))}</div>`;
+      const r = await call("security"), stat = (n, a) => `<div class="card"><div class="big">${n}</div>${E(t(a))}</div>`;
       s.innerHTML = `<div class="stats">${stat(r.customers, "customers kept")}${stat(r.users, "people with a password")}${stat(r.wrong_passwords, "wrong passwords in 30 days")}${stat(r.due, "customers to review for deletion")}</div>` +
-        (r.sample ? `<section class="card glass"><h2>${E(t("What a thief would see"))}</h2><p>${E(t("This is how one saved name looks inside the database file:"))}</p><p><code>${E(r.sample)}…</code></p></section>` : "");
+        (r.sample ? `<section class="card"><h2>${E(t("What a thief would see"))}</h2><p>${E(t("This is how one saved name looks inside the database file:"))}</p><p><code>${E(r.sample)}…</code></p></section>` : "");
     } catch { s.innerHTML = `<p class="note">${E(t("Sign in on the Customers page to see live numbers."))}</p>`; }
   }
   return { render: () => run(render), renderSecurity };

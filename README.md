@@ -1,78 +1,91 @@
-# RattleTrace
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/banner-dark.png">
+  <img src="images/banner-light.png" alt="RattleTrace. Every part shakes at its own speed. A brake disc drawn in tiny letters.">
+</picture>
 
-A free, open-source helper for car workshops. It does two jobs:
+A rattle is a clue. RattleTrace follows it back to the part that can cause it, and says what to check first and why. It also keeps the workshop's customer book, locked with a password.
 
-1. **Finds the cause.** The car makes a noise or shakes. RattleTrace shows which part to check first, and why.
-2. **Keeps the customer book.** Who came, with which car, and what they wanted. Everything is in one place and locked with a password.
+It is free, it runs on your own computer, and nothing is sent to the internet. The screen is in English or Turkish, light or dark.
 
-It runs on your own computer. Nothing is sent to the internet. The screen is in English, with a Turkish option.
+> **New, and not proven in a workshop yet.** The car and the customers shown here are made up. It has not been tried on a real car or with a real OBD adapter. No technician and no security expert has reviewed it.
 
-![Demo](images/demo.gif)
-
-> **Not yet proven in a workshop.** The car and customers shown here are made up. It has not been tried on a real car or with a real OBD adapter, and neither a technician nor a security expert has reviewed it.
-
-## What is on each page?
-
-| Page | What it is for |
-|---|---|
-| **Customers** | Name, phone, plate, mileage, and what the customer wants. Search, add visits, mark the car as ready |
-| **Guide** | Pick a problem or fault code and see what to check first |
-| **Live** | See speed, engine speed and temperature from the car. Measure shaking with a phone |
-| **Calculate** | Small calculators for wheels, brakes, bearings, bolts and springs |
-| **Records** | Which faults are common, how long cars wait, and why. No customer details here |
-| **Security** | How the data is protected, in plain words |
-
-**Example:** at 100 km/h a wheel turns about 14 times per second. If the phone also feels 14 shakes per second, look at the wheel first.
-
-![Customers](images/customers.png)
+![A short tour: customers, live data, guide and security](images/demo.gif)
 
 ## Start it
 
-You need Python 3.9 or newer.
+You need [Python](https://www.python.org/downloads/) 3.9 or newer. Run these two lines in this folder:
 
 ```
 pip install -r requirements.txt
 python server.py
 ```
 
-Open **Customers**, choose a name and a password, and press **Add 3 made-up customers to try it**.
+Your browser opens by itself. To look around safely:
 
-**Web version:** host the `docs` folder over HTTPS (GitHub Pages works). It has the guide, live and calculate pages only. It has no customer book and keeps nothing.
+1. Open **Customers**. Choose a name and a password.
+2. Press **Add 3 made-up customers to try it**.
+3. Open **Security** and see what a thief would find in the file.
 
-## How is customer data protected?
+## Find the cause
 
-| What could go wrong? | What we do | Standard or law |
+**Start from the symptom.** Pick what the car is doing. You get the likely causes, the physical reason for each, and the first check.
+
+**Read the car.** A small OBD adapter gives speed, engine speed, temperature and fault codes.
+
+**Measure the shake.** At 100 km/h a wheel turns about 14 times a second. If a phone in the cabin also feels 14 shakes a second, look at the wheel first.
+
+**Do the sums.** Wheel speed, brake heat, imbalance, bearing life, bolt preload and spring stress.
+
+## Keep the customer book
+
+![The customer list, with three made-up customers](images/customers.png)
+
+- Write down the name, phone, plate, mileage and what the customer wants.
+- Find anyone by name, phone or plate.
+- Mark each car as waiting, in work, ready or delivered.
+- Give every worker their own password. Advisors add and edit. Only managers delete, download and manage users.
+
+The **Records** page is separate. It shows which faults are common and why cars wait, with no names, phones or plates.
+
+## How the data is protected
+
+| If this happens | This is what we do | Based on |
 |---|---|---|
-| Someone steals the file | Name, phone, e-mail, plate and request are locked. Without a password they are only random letters | AES-256-GCM (NIST SP 800-38D) |
-| Someone guesses the password | Each guess is slow on purpose. After 5 wrong tries there is a 5 minute wait | scrypt, OWASP settings |
-| Someone leaves the screen open | Signs out after 15 minutes without use | KVKK 12, GDPR 32 |
-| A worker looks at too much | Everyone has their own password and role. Who opened which record is written down | KVKK 12, GDPR 32 |
+| Someone steals the file | Names, phones, e-mails, plates and requests are locked. Without a password they cannot be read | AES-256-GCM, NIST SP 800-38D |
+| Someone guesses the password | Each guess is slow on purpose. Five wrong tries mean a five minute wait | scrypt, OWASP |
+| Someone leaves the screen open | It signs out after 15 minutes without use | KVKK 12, GDPR 32 |
+| A worker looks at too much | Who opened which record is written down | KVKK 12, GDPR 32 |
 | Data is kept forever | Customers with no visit for 24 months are marked for deletion | KVKK 7, GDPR 5 |
-| A customer asks for their data | Download or delete one customer with one button | KVKK 11, GDPR 15 and 17 |
+| A customer asks for their data | A manager downloads or deletes it with one button | KVKK 11, GDPR 15 and 17 |
 | The customer does not know | Nothing is saved until the privacy notice has been given | KVKK 10, GDPR 13 |
 
-KVKK is the Turkish data protection law. GDPR is the European one.
-
-**This is not a certificate.** Before using it with real customers:
-
-1. Get approval from your company and its data protection officer. Decide with them how long to keep records.
-2. Turn on disk encryption (BitLocker on Windows).
-3. Keep a copy of `customers.db` somewhere safe. The copy is locked too. Deleting a customer does not delete them from old copies.
-4. Write the password down in a safe place. **If every password is lost, nobody can open the records.**
-5. Use it on one computer only. Do not open it to a network or the internet.
+KVKK is the Turkish data protection law, GDPR the European one. The numbers are the articles.
 
 Not locked: dates, mileage, vehicle type, visit status, and the names of the workers who sign in.
 
-## The database
+### Before you use real customers
 
-It uses SQL (SQLite). The tables are in [customers.sql](customers.sql):
+This follows the rules above, but it is **not a certificate**.
+
+1. Get approval from your company and its data protection officer. Decide with them how long to keep records.
+2. Write the password down somewhere safe. **If every password is lost, nobody can open the records.**
+3. Turn on disk encryption (BitLocker on Windows).
+4. Keep a copy of `customers.db` in a safe place. The copy is locked too, but a customer you delete stays in old copies.
+5. Use it on one computer only. Do not open it to a network or the internet.
+
+## Under the hood
+
+The customer book is an SQL database (SQLite). Its tables are in [customers.sql](customers.sql):
 
 ```
-customer  →  vehicle  →  visit
-user         log
+CUSTOMER ──< VEHICLE ──< VISIT        USER        LOG
+who          which car   what and     who may     who did
+                         when         sign in     what
 ```
 
-One customer can have several cars, and each car can have several visits. Fault records are in a separate file, `records.db`, with no names, phones or plates.
+One customer can have several cars, and each car several visits. The fault records live in their own file, `records.db`.
+
+**Web version:** put the `docs` folder on any HTTPS host, such as GitHub Pages. It has the guide, live and calculate pages. It has no customer book and keeps nothing.
 
 ## OBD adapter
 
@@ -116,4 +129,4 @@ You don't need to code: use the "Suggest a fault" form under Issues. See [CONTRI
 
 ## License
 
-MIT
+MIT. The fonts, Fraunces and Josefin Sans, have their own [open licence](docs/fonts).

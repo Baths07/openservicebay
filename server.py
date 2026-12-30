@@ -133,8 +133,9 @@ def summarise(q):
             "stay_hours_waiting": round(statistics.median(waiting)) if len(waiting) >= MIN_GROUP else None}
 
 
-TYPES = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json"}
-FILES = {"/" + f: ROOT / "docs" / f for f in ("index.html", "style.css", "app.js", "customers.js", "core.js", "obd.js", "guide.json", "codes.json", "tr.json")}
+TYPES = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".woff": "font/woff", ".ttf": "font/ttf"}
+FILES = {"/" + f: ROOT / "docs" / f for f in ("index.html", "style.css", "app.js", "customers.js", "core.js", "obd.js", "guide.json", "codes.json", "tr.json",
+                                              "disc-light.png", "disc-dark.png", "fonts/fraunces.woff", "fonts/JosefinSans-SemiBold.ttf")}
 FILES["/"] = FILES["/index.html"]
 
 
@@ -143,7 +144,7 @@ class Handler(BaseHTTPRequestHandler):
         b = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
         self.send_response(status)
         for a, d in {"Content-Type": content_type, "Content-Length": str(len(b)), "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
-                     "Content-Security-Policy": "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'"}.items():
+                     "Content-Security-Policy": "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; frame-ancestors 'none'"}.items():
             self.send_header(a, d)
         if cookie is not None:  # page scripts cannot read it, other sites cannot send it
             self.send_header("Set-Cookie", f"rt_session={cookie}; Path=/api/customers; HttpOnly; SameSite=Strict" + ("" if cookie else "; Max-Age=0"))
@@ -158,7 +159,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403, {"error": "not allowed"})
         if self.path in FILES:  # only listed files are served
             f = FILES[self.path]
-            return self.reply(200, f.read_bytes(), TYPES[f.suffix] + "; charset=utf-8")
+            return self.reply(200, f.read_bytes(), TYPES[f.suffix] + ("" if f.suffix in (".png", ".woff", ".ttf") else "; charset=utf-8"))
         if self.path == "/api/lists":
             return self.reply(200, {**LISTS, "guide": {s: {b: causes_for(s, b) for b in v} for s, v in GUIDE.items()}})
         self.reply(404, {"error": "not found"})

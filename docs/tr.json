@@ -420,5 +420,8 @@
  "Added visit": "Geliş ekledi",
  "Deleted": "Sildi",
  "Added user": "Kullanıcı ekledi",
- "Removed user": "Kullanıcı çıkardı"
+ "Removed user": "Kullanıcı çıkardı",
+ "Light": "Açık",
+ "Dark": "Koyu",
+ "A rattle is a clue. Pick what you hear or feel, and see which part to check first and why.": "Takırtı bir ipucudur. Duyduğunu ya da hissettiğini seç, önce hangi parçaya ve neden bakılacağını gör."
 }
