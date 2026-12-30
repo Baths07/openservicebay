@@ -38,7 +38,7 @@ Your browser opens by itself. To look around safely:
 
 ## Keep the customer book
 
-![The customer list, with three made-up customers](images/customers.png)
+![One made-up customer: contact details on the left, visits on the right](images/customers.png)
 
 - Write down the name, phone, plate, mileage and what the customer wants.
 - Find anyone by name, phone or plate.
