@@ -1,5 +1,4 @@
-import json, tempfile, threading, unittest, urllib.error, urllib.request
-from http.server import ThreadingHTTPServer
+import contextlib, io, json, tempfile, threading, unittest, urllib.error, urllib.request
 from pathlib import Path
 
 import server
@@ -11,7 +10,7 @@ class ServerTest(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         server.DB = Path(cls.tmp.name) / "test.db"
         server.setup()
-        cls.http = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+        cls.http = server.Server(("127.0.0.1", 0), server.Handler)
         server.PORT = cls.http.server_port
         threading.Thread(target=cls.http.serve_forever, daemon=True).start()
 
@@ -70,7 +69,7 @@ class ServerTest(unittest.TestCase):
         self.assertEqual([server.round_count(n) for n in (5, 7, 8, 12, 13)], [5, 5, 10, 10, 15])
         r = json.loads(self.request("/api/summary", {})[1])
         self.assertTrue(all(x["n"] % 5 == 0 for a in ("cause", "segment", "wait_reason") for x in r[a]["rows"]))
-        self.assertEqual(json.loads(self.request("/api/summary", {"system": "none"})[1]), {"n": None})
+        self.assertEqual(json.loads(self.request("/api/summary", {"system": "none"})[1]), {"n": None, "samples": True})
 
     def test_old_records_deleted(self):
         with server.connect() as c, c:
@@ -112,6 +111,33 @@ class ServerTest(unittest.TestCase):
 
     def test_other_origins_refused(self):
         self.assertEqual(self.request("/api/summary", {}, Origin="http://example.com")[0], 403)
+        self.assertEqual(self.request("/", Host="example.com")[0], 403)
+
+    def test_errors_say_nothing_about_the_inside(self):
+        original, window = server.summarise, io.StringIO()
+        def broken(q):
+            raise RuntimeError("secret detail")
+        server.summarise = broken
+        try:
+            with contextlib.redirect_stderr(window):
+                status, body = self.request("/api/summary", {})
+        finally:
+            server.summarise = original
+        self.assertEqual(status, 500)
+        self.assertNotIn("secret", body + window.getvalue())
+
+    def test_port_is_not_shared(self):
+        with self.assertRaises(OSError):
+            server.Server(("127.0.0.1", server.PORT), server.Handler)
+
+    def test_made_up_records_can_be_removed(self):
+        kept = json.loads(self.request("/api/add", self.VALID)[1])["id"]
+        self.assertEqual(self.request("/api/remove_samples", {})[0], 200)
+        self.assertEqual(self.count(), 1)
+        self.assertFalse(json.loads(self.request("/api/summary", {})[1])["samples"])
+        self.request("/api/undo", {"id": kept})
+        server.DB.unlink()
+        server.setup()
 
 
 if __name__ == "__main__":
