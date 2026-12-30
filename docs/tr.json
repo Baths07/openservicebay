@@ -329,7 +329,7 @@
  "A manager can download or delete one customer with one button.": "Yönetici tek düğmeyle o müşterinin bilgisini indirir ya da siler.",
  "The customer does not know": "Müşterinin haberi yoksa",
  "A record cannot be saved until the privacy notice has been given.": "Aydınlatma metni verilmeden kayıt yapılamaz.",
- "Where is the data?": "Bilgiler nerede?",
+ "What is asked, and where it stays": "Ne istenir, nerede durur?",
  "Customer records stay on this computer. Nothing is sent to the internet.": "Müşteri kayıtları bu bilgisayarda kalır. İnternete hiçbir şey gönderilmez.",
  "Fault records are separate and hold no names, phones or plates.": "Arıza kayıtları ayrıdır; ad, telefon ya da plaka içermez.",
  "The web version keeps nothing. OBD and vibration data is never saved.": "Web sürümü hiçbir şey saklamaz. OBD ve titreşim verisi hiç kaydedilmez.",
@@ -423,5 +423,6 @@
  "Removed user": "Kullanıcı çıkardı",
  "Light": "Açık",
  "Dark": "Koyu",
- "A rattle is a clue. Pick what you hear or feel, and see which part to check first and why.": "Takırtı bir ipucudur. Duyduğunu ya da hissettiğini seç, önce hangi parçaya ve neden bakılacağını gör."
+ "A rattle is a clue. Pick what you hear or feel, and see which part to check first and why.": "Takırtı bir ipucudur. Duyduğunu ya da hissettiğini seç, önce hangi parçaya ve neden bakılacağını gör.",
+ "A workshop cannot open a job without a name, phone and plate, so these are required. E-mail is optional.": "Servis; ad, telefon ve plaka olmadan iş açamaz, bu yüzden bunlar zorunludur. E-posta isteğe bağlıdır."
 }

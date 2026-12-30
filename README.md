@@ -40,7 +40,8 @@ Your browser opens by itself. To look around safely:
 
 ![One made-up customer: contact details on the left, visits on the right](images/customers.png)
 
-- Write down the name, phone, plate, mileage and what the customer wants.
+**It asks for customer details because a workshop cannot open a job without them.** Name, phone, plate, mileage and the request are required. E-mail is optional. It never asks for an ID number, bank details or health information.
+
 - Find anyone by name, phone or plate.
 - Mark each car as waiting, in work, ready or delivered.
 - Give every worker their own password. Advisors add and edit. Only managers delete, download and manage users.
