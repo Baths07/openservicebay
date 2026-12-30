@@ -1,4 +1,7 @@
 *.db
+*.db-*
+.env
+.venv/
 __pycache__/
 *.csv
 *.xlsx
