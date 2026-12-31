@@ -8,7 +8,7 @@ from pathlib import Path
 try:
     from cryptography.exceptions import InvalidTag
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-except ImportError:  # the rest of RattleTrace works without it
+except ImportError:  # the rest of OpenServiceBay works without it
     AESGCM = None
 
 ROOT = Path(__file__).resolve().parent
@@ -113,7 +113,7 @@ def session(token, touch=True):
         return s
 
 
-def start_session(name, role, key):
+def staosb_session(name, role, key):
     token = secrets.token_urlsafe(32)
     with guard:
         sessions[token] = {"user": name, "role": role, "key": key, "last": time.monotonic(), "last_wall": time.time()}
@@ -223,14 +223,14 @@ def handle(action, q, token):
                 raise Problem(403, "Setup is already done.")
             add_user(c, name, "Manager", password, key)
             log(c, name, "Signed in")
-        return {}, start_session(name, "Manager", key)
+        return {}, staosb_session(name, "Manager", key)
     if action == "login":
         name = text(q, "name", 40)
         role, key, salt = check_password(name, str(q.get("password", ""))[:200])
         with guard, connect() as c:  # the check is slow: the user may have been removed, or the password changed, meanwhile
             if not c.execute("SELECT 1 FROM user WHERE name = ? AND salt = ?", (name, salt)).fetchone():
                 raise Problem(401, "Wrong name or password.")
-            token = start_session(name, role, key)
+            token = staosb_session(name, role, key)
         with connect() as c, c:
             log(c, name, "Signed in")
         return {}, token
@@ -260,7 +260,7 @@ def handle(action, q, token):
     except (sqlite3.IntegrityError, sqlite3.ProgrammingError, sqlite3.InterfaceError):  # not in the list, or not text at all
         raise Problem(400, "Pick a value from the list.") from None
     except InvalidTag:
-        raise Problem(500, "A saved record is damaged or was changed outside RattleTrace. Go back to your copy of customers.db.") from None
+        raise Problem(500, "A saved record is damaged or was changed outside OpenServiceBay. Go back to your copy of customers.db.") from None
     if action == "remove_user":  # after the removal is saved, so a sign-in at the same moment cannot slip through
         with guard:
             for k in [k for k, x in sessions.items() if x["user"] == str(q.get("name", ""))]:
