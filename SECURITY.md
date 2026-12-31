@@ -30,4 +30,4 @@ No security expert has reviewed this project.
 1. **A password leaked, the file did not:** sign in and change it under **My password**. If it belongs to someone else, a manager removes that user and adds them again.
 2. **The file leaked too:** changing the password does not lock that copy again. Treat the customer data as exposed if the password was weak or known.
 3. Tell your data protection officer at once. KVKK and GDPR set short deadlines for reporting a breach.
-4. RattleTrace has no API keys or cloud account, so there is nothing else to cancel.
+4. OpenServiceBay has no API keys or cloud account, so there is nothing else to cancel.
