@@ -1,4 +1,4 @@
-"""RattleTrace local server. Runs on this computer only.
+"""OpenServiceBay local server. Runs on this computer only.
 Fault records hold no customer data: every field is picked from a fixed list. Sample records are randomly generated.
 Customer records are separate and encrypted; see customers.py."""
 import json, os, random, secrets, socket, sqlite3, statistics, sys, threading, webbrowser
@@ -150,7 +150,7 @@ class Handler(BaseHTTPRequestHandler):
                      "Content-Security-Policy": "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; frame-ancestors 'none'"}.items():
             self.send_header(a, d)
         if cookie is not None:  # page scripts cannot read it, other sites cannot send it
-            self.send_header("Set-Cookie", f"rt_session={cookie}; Path=/api/customers; HttpOnly; SameSite=Strict" + ("" if cookie else "; Max-Age=0"))
+            self.send_header("Set-Cookie", f"osb_session={cookie}; Path=/api/customers; HttpOnly; SameSite=Strict" + ("" if cookie else "; Max-Age=0"))
         self.end_headers(); self.wfile.write(b)
 
     def is_local(self):  # refuse requests coming from other sites
@@ -180,7 +180,7 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(q, dict):
                 raise ValueError("bad request format")
             if self.path.startswith("/api/customers/"):
-                token = next((x.strip()[11:] for x in self.headers.get("Cookie", "").split(";") if x.strip().startswith("rt_session=")), "")
+                token = next((x.strip()[len('osb_session='):] for x in self.headers.get("Cookie", "").split(";") if x.strip().startswith("osb_session=")), "")
                 answer, cookie = customers.handle(self.path[15:], q, token)
                 return self.reply(200, answer, cookie=cookie)
             if self.path == "/api/summary":
@@ -227,12 +227,12 @@ def main():
     try:
         s = Server(("127.0.0.1", PORT), Handler)
     except (OSError, OverflowError):
-        raise SystemExit(f"Port {PORT} cannot be used. RattleTrace may already be running: open {address}\n"
+        raise SystemExit(f"Port {PORT} cannot be used. OpenServiceBay may already be running: open {address}\n"
                          "If it is not, put another port number at the end, for example: python server.py 8770 (or start.bat 8770)") from None
     with s:
         setup()
         customers.setup()
-        print(f"RattleTrace is running: {address}\nClose this window to stop.", flush=True)
+        print(f"OpenServiceBay is running: {address}\nClose this window to stop.", flush=True)
         if "--quiet" not in sys.argv:
             threading.Timer(.6, webbrowser.open, (address,)).start()
         try:
