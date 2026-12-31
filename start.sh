@@ -1,5 +1,5 @@
 #!/bin/sh
-# Starts RattleTrace on macOS and Linux. The first start makes a private Python folder (.venv) here and installs one package.
+# Starts OpenServiceBay on macOS and Linux. The first start makes a private Python folder (.venv) here and installs one package.
 cd "$(dirname "$0")" || exit 1
 ok='import sys; sys.exit(sys.version_info < (3, 9))'
 if ! .venv/bin/python -c "$ok" 2>/dev/null; then
@@ -8,7 +8,7 @@ if ! .venv/bin/python -c "$ok" 2>/dev/null; then
     if "$p" -c "$ok" 2>/dev/null; then py=$p; break; fi
   done
   if [ -z "$py" ]; then
-    echo "RattleTrace needs Python 3.9 or newer, and it was not found on this computer."
+    echo "OpenServiceBay needs Python 3.9 or newer, and it was not found on this computer."
     echo "Get it from https://www.python.org/downloads/ and run this again."
     exit 1
   fi
