@@ -1,7 +1,7 @@
 @echo off
-rem Starts RattleTrace on Windows. The first start makes a private Python folder (.venv) here and installs one package.
+rem Starts OpenServiceBay on Windows. The first start makes a private Python folder (.venv) here and installs one package.
 setlocal
-title RattleTrace
+title OpenServiceBay
 cd /d "%~dp0"
 if not exist server.py (
   echo Unzip the whole folder first, then open start.bat inside it.
@@ -13,7 +13,7 @@ set "PY="
 py -3 -c "%OK%" >nul 2>&1 && set "PY=py -3"
 if not defined PY python -c "%OK%" >nul 2>&1 && set "PY=python"
 if not defined PY (
-  echo RattleTrace needs Python 3.9 or newer, and it was not found on this computer.
+  echo OpenServiceBay needs Python 3.9 or newer, and it was not found on this computer.
   echo Get it from https://www.python.org/downloads/ and tick "Add python.exe to PATH" while installing.
   echo Then open start.bat again.
   goto failed
@@ -21,7 +21,7 @@ if not defined PY (
 echo First start: preparing. This can take a minute.
 %PY% -m venv --clear .venv
 if errorlevel 1 (
-  echo Could not make the .venv folder here. Move RattleTrace to a folder you can write to, such as Documents.
+  echo Could not make the .venv folder here. Move OpenServiceBay to a folder you can write to, such as Documents.
   goto failed
 )
 :install
