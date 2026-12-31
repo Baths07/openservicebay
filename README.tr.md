@@ -1,11 +1,11 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/banner-dark.png">
-  <img src="images/banner-light.png" alt="RattleTrace. Her parça kendi hızında titrer. Minik harflerle çizilmiş bir fren diski.">
+  <img src="images/banner-light.png" alt="OpenServiceBay. Her parça kendi hızında titrer. Minik harflerle çizilmiş bir fren diski.">
 </picture>
 
-[English](README.md) · [Tarayıcıda dene](https://baths07.github.io/rattletrace/)
+[English](README.md) · [Tarayıcıda dene](https://baths07.github.io/openservicebay/)
 
-Takırtı bir ipucudur. RattleTrace onu, sebep olabilecek parçaya kadar izler; önce neye ve neden bakılacağını söyler. Servisin müşteri defterini de şifreyle kilitli tutar.
+Takırtı bir ipucudur. OpenServiceBay onu, sebep olabilecek parçaya kadar izler; önce neye ve neden bakılacağını söyler. Servisin müşteri defterini de şifreyle kilitli tutar.
 
 Ücretsizdir, kendi bilgisayarında çalışır ve internete hiçbir şey göndermez. Ekran Türkçe ya da İngilizce, açık ya da koyu renk olabilir.
 
@@ -15,7 +15,7 @@ Takırtı bir ipucudur. RattleTrace onu, sebep olabilecek parçaya kadar izler; 
 
 ## Başlat
 
-**Yalnızca rehber ve ölçüm mü lazım?** [Web sürümünü](https://baths07.github.io/rattletrace/) aç. Kurulum yok, telefonda da çalışır. Müşteri defteri yoktur ve hiçbir şey saklamaz.
+**Yalnızca rehber ve ölçüm mü lazım?** [Web sürümünü](https://baths07.github.io/openservicebay/) aç. Kurulum yok, telefonda da çalışır. Müşteri defteri yoktur ve hiçbir şey saklamaz.
 
 **Tam sürüm, kendi bilgisayarında:**
 
@@ -112,14 +112,14 @@ Bir müşterinin birden fazla aracı, her aracın birden fazla gelişi olabilir.
 
 | Gördüğün | Ne yapmalı? |
 |---|---|
-| RattleTrace needs Python 3.9 or newer | Python'u kur, "Add python.exe to PATH" kutusunu işaretle, start.bat dosyasını yeniden aç |
+| OpenServiceBay needs Python 3.9 or newer | Python'u kur, "Add python.exe to PATH" kutusunu işaretle, start.bat dosyasını yeniden aç |
 | Unzip the whole folder first | start.bat dosyasını ZIP'in içinden açtın. Önce ZIP'i çıkar, sonra yeni klasörden aç |
 | Port 8765 cannot be used | Büyük olasılıkla zaten açık: http://127.0.0.1:8765 adresine git. Değilse `start.bat 8770` ya da `sh start.sh 8770` çalıştır |
 | Could not install the package | İnternet bağlantısını kontrol et ve yeniden başlat. Şirket ağı engelliyor olabilir |
 | Müşteri bilgilerini kilitlemek için bir ek paket gerekiyor | `pip install -r requirements.txt` çalıştır ya da start.bat kullan |
-| RattleTrace cevap vermiyor | Siyah pencere kapanmış. Yeniden başlat |
+| OpenServiceBay cevap vermiyor | Siyah pencere kapanmış. Yeniden başlat |
 | Çok fazla yanlış deneme | 5 dakika bekle |
-| Kayıtlardan biri bozulmuş | RattleTrace'i durdur ve sakladığın `customers.db` kopyasını geri koy |
+| Kayıtlardan biri bozulmuş | OpenServiceBay'i durdur ve sakladığın `customers.db` kopyasını geri koy |
 | An option removed from the guide is still used by old records | Seçeneği `docs/guide.json` dosyasına geri ekle ya da `records.db` dosyasını başka yere taşı |
 | Hareket sensörü yok | Web sürümünü telefonda aç |
 | Araç cevap vermedi | Kontağı aç. Sonra 115200 gibi başka bir hız dene |
@@ -127,7 +127,7 @@ Bir müşterinin birden fazla aracı, her aracın birden fazla gelişi olabilir.
 
 ## Maliyet
 
-RattleTrace ücretsizdir; hesap ya da abonelik istemez. Satın alman gerekebilecek tek şey bir OBD cihazıdır.
+OpenServiceBay ücretsizdir; hesap ya da abonelik istemez. Satın alman gerekebilecek tek şey bir OBD cihazıdır.
 
 ## OBD cihazı
 
