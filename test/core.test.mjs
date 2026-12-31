@@ -61,7 +61,7 @@ test("Cause order: fault code first, then condition", () => {
 test("Every fault code points to an existing cause", () => { for (const [k, v] of Object.entries(CODES)) { assert.match(k, /^[PCBU][0-3][0-9A-F]{3}$/); const l = GUIDE[v.system]?.[v.symptom]; assert.ok(l, k); if (v.cause) assert.ok(l.some((n) => n.name === v.cause), k); } });
 test("Turkish translation is complete", () => {
   const s = new Set(), add = (x) => x && s.add(x), read = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8");
-  for (const [a, b] of Object.entries(GUIDE)) { add(a); for (const [c, l] of Object.entries(b)) { add(c); for (const n of l) { [n.name, n.why, n.check, ...n.conditions].forEach(add); if (!/^Shigley [\d]+$/.test(n.source)) add(n.source); if (/[a-z]{5}/.test(n.formula)) add(n.formula); } } }
+  for (const [a, b] of Object.entries(GUIDE)) { add(a); for (const [c, l] of Object.entries(b)) { add(c); for (const n of l) { [n.name, n.why, n.check, ...n.conditions].forEach(add); add(n.source); if (/[a-z]{5}/.test(n.formula)) add(n.formula); } } }
   for (const v of Object.values(CODES)) add(v.name);
   for (const m of read("docs/index.html").matchAll(/data-t[^>]*>([^<]+)</g)) add(m[1].trim());
   const app = read("docs/app.js");

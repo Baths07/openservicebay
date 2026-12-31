@@ -6,7 +6,7 @@
     "why": "Brake force varies as the pads pass thick and thin spots. The vibration follows wheel rotation.",
     "check": "Measure thickness with a micrometer at 8 or more points around the disc.",
     "formula": "f = v / (2πr)",
-    "source": "Shigley 16",
+    "source": "Brakes and clutches",
     "conditions": [
      "While braking",
      "When cold"
@@ -17,7 +17,7 @@
     "why": "Hard braking turns kinetic energy into heat. Uneven heating distorts the disc.",
     "check": "Look for blue spots and cracks, then measure thickness once cool.",
     "formula": "ΔT = E / (m·c)",
-    "source": "Shigley 16",
+    "source": "Brakes and clutches",
     "conditions": [
      "When hot",
      "At high speed"
@@ -28,7 +28,7 @@
     "why": "A disc not seated on the hub touches the pad every turn and wears unevenly.",
     "check": "Measure runout with a dial gauge and clean the hub face.",
     "formula": "",
-    "source": "Shigley 16",
+    "source": "Brakes and clutches",
     "conditions": [
      "Always"
     ]
@@ -40,7 +40,7 @@
     "why": "When the friction material is used up, the wear indicator touches the disc.",
     "check": "Measure pad thickness.",
     "formula": "wear ∝ pressure × sliding distance",
-    "source": "Shigley 16",
+    "source": "Brakes and clutches",
     "conditions": [
      "While braking"
     ]
@@ -50,7 +50,7 @@
     "why": "The pad grips and slips very quickly and the disc rings like a bell.",
     "check": "Check pad shims, slide pins and grease.",
     "formula": "f = (1/2π)·√(k/m)",
-    "source": "Shigley 16",
+    "source": "Brakes and clutches",
     "conditions": [
      "At low speed",
      "When cold"
@@ -178,7 +178,7 @@
     "why": "Balls load the race millions of times until the surface flakes. The noise changes as cornering shifts the load.",
     "check": "Lift and spin the wheel, feel for play and roughness.",
     "formula": "L10 = (C/P)³",
-    "source": "Shigley 11",
+    "source": "Rolling bearings",
     "conditions": [
      "In corners",
      "At high speed"
@@ -211,7 +211,7 @@
     "why": "With low preload the parts move against each other.",
     "check": "Check the wheel bolts with a torque wrench.",
     "formula": "F = T / (K·d)",
-    "source": "Shigley 8",
+    "source": "Bolted joints",
     "conditions": [
      "Always"
     ]
@@ -223,7 +223,7 @@
     "why": "With more play the parts knock together over bumps.",
     "check": "Check for play with a pry bar.",
     "formula": "",
-    "source": "Shigley 12",
+    "source": "Lubrication and plain bearings",
     "conditions": [
      "Over bumps"
     ]
@@ -233,7 +233,7 @@
     "why": "The spring cycles over every bump. Repeated load starts a crack at a rust spot.",
     "check": "Inspect the spring ends and measure ride height.",
     "formula": "τ = K·8FD / (πd³)",
-    "source": "Shigley 6 and 10",
+    "source": "Fatigue and springs",
     "conditions": [
      "Over bumps",
      "When cold"
@@ -297,7 +297,7 @@
     "why": "With low tension the belt cannot carry the load and slips on the pulley.",
     "check": "Check tension and the belt surface.",
     "formula": "T1/T2 ≤ e^(f·φ)",
-    "source": "Shigley 17",
+    "source": "Belts and chains",
     "conditions": [
      "When cold"
     ]
@@ -307,7 +307,7 @@
     "why": "A bearing short of grease heats up and gets noisy.",
     "check": "With the engine off, remove the belt and spin the pulley by hand.",
     "formula": "L10 = (C/P)³",
-    "source": "Shigley 11",
+    "source": "Rolling bearings",
     "conditions": [
      "Always"
     ]
@@ -331,7 +331,7 @@
     "why": "Oil thickens in the cold and more torque is needed to turn the engine.",
     "check": "Check the oil viscosity grade.",
     "formula": "τ = μ·(du/dy)",
-    "source": "Shigley 12",
+    "source": "Lubrication and plain bearings",
     "conditions": [
      "When cold"
     ]
@@ -343,7 +343,7 @@
     "why": "The battery drains if the alternator supplies too little current.",
     "check": "Measure battery voltage with the engine running and check belt tension.",
     "formula": "P = V·I",
-    "source": "Shigley 17",
+    "source": "Belts and chains",
     "conditions": [
      "Always"
     ]
@@ -357,7 +357,7 @@
     "why": "Vibration grows as speed approaches the shaft's natural frequency.",
     "check": "Measure shaft runout and joint play.",
     "formula": "ω = √(k/m)",
-    "source": "Shigley 7",
+    "source": "Shafts",
     "conditions": [
      "At high speed"
     ]
@@ -380,7 +380,7 @@
     "why": "Damaged teeth make a sound at every contact. The pitch rises with speed.",
     "check": "Look for metal particles in the oil.",
     "formula": "f = z·n / 60",
-    "source": "Shigley 13 and 14",
+    "source": "Gears",
     "conditions": [
      "At high speed"
     ]
@@ -418,7 +418,7 @@
     "why": "Vibration loosens the screw and the part starts to knock.",
     "check": "Check the fastener torque.",
     "formula": "F = T / (K·d)",
-    "source": "Shigley 8",
+    "source": "Bolted joints",
     "conditions": [
      "Over bumps",
      "Always"
@@ -431,7 +431,7 @@
     "why": "A small shift at the hinge grows at the latch side (lever effect).",
     "check": "Measure the gaps and adjust the striker.",
     "formula": "δ = θ·L",
-    "source": "Shigley 4",
+    "source": "Deflection and stiffness",
     "conditions": [
      "Always"
     ]
@@ -445,7 +445,7 @@
     "why": "Oil, filters and wear parts are replaced before they fail.",
     "check": "Follow the service checklist.",
     "formula": "",
-    "source": "Shigley 12",
+    "source": "Lubrication and plain bearings",
     "conditions": [
      "Always"
     ]
