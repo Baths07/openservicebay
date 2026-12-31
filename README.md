@@ -1,11 +1,11 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/banner-dark.png">
-  <img src="images/banner-light.png" alt="RattleTrace. Every part shakes at its own speed. A brake disc drawn in tiny letters.">
+  <img src="images/banner-light.png" alt="OpenServiceBay. Every part shakes at its own speed. A brake disc drawn in tiny letters.">
 </picture>
 
-[Türkçe](README.tr.md) · [Try it in the browser](https://baths07.github.io/rattletrace/)
+[Türkçe](README.tr.md) · [Try it in the browser](https://baths07.github.io/openservicebay/)
 
-A rattle is a clue. RattleTrace follows it back to the part that can cause it, and says what to check first and why. It also keeps the workshop's customer book, locked with a password.
+A rattle is a clue. OpenServiceBay follows it back to the part that can cause it, and says what to check first and why. It also keeps the workshop's customer book, locked with a password.
 
 It is free, it runs on your own computer, and nothing is sent to the internet. The screen is in English or Turkish, light or dark.
 
@@ -15,7 +15,7 @@ It is free, it runs on your own computer, and nothing is sent to the internet. T
 
 ## Start it
 
-**Just the guide and the measurements?** Open the [web version](https://baths07.github.io/rattletrace/). Nothing to install, also on a phone. It has no customer book and keeps nothing.
+**Just the guide and the measurements?** Open the [web version](https://baths07.github.io/openservicebay/). Nothing to install, also on a phone. It has no customer book and keeps nothing.
 
 **The full version, on your own computer:**
 
@@ -112,14 +112,14 @@ One customer can have several cars, and each car several visits. The fault recor
 
 | You see | Do this |
 |---|---|
-| RattleTrace needs Python 3.9 or newer | Install Python, tick "Add python.exe to PATH", open start.bat again |
+| OpenServiceBay needs Python 3.9 or newer | Install Python, tick "Add python.exe to PATH", open start.bat again |
 | Unzip the whole folder first | You opened start.bat inside the ZIP. Unzip it, then open it from the new folder |
 | Port 8765 cannot be used | It is probably open already: go to http://127.0.0.1:8765. Otherwise run `start.bat 8770` or `sh start.sh 8770` |
 | Could not install the package | Check the internet connection and start again. A company network may block it |
 | One extra package is needed to lock customer data | Run `pip install -r requirements.txt`, or use start.bat |
-| RattleTrace does not answer | The black window was closed. Start it again |
+| OpenServiceBay does not answer | The black window was closed. Start it again |
 | Too many wrong tries | Wait 5 minutes |
-| A saved record is damaged | Stop RattleTrace and put back your copy of `customers.db` |
+| A saved record is damaged | Stop OpenServiceBay and put back your copy of `customers.db` |
 | An option removed from the guide is still used by old records | Put the option back in `docs/guide.json`, or move `records.db` elsewhere |
 | No motion sensor | Open the web version on a phone |
 | The vehicle did not answer | Turn the ignition on. Then try another speed, such as 115200 |
@@ -127,7 +127,7 @@ One customer can have several cars, and each car several visits. The fault recor
 
 ## Costs
 
-RattleTrace is free and has no account or subscription. An OBD adapter is the only thing you might buy.
+OpenServiceBay is free and has no account or subscription. An OBD adapter is the only thing you might buy.
 
 ## OBD adapter
 
