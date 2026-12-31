@@ -40,7 +40,7 @@ class ServerTest(unittest.TestCase):
     def test_page_opens(self):
         status, body = self.request("/")
         self.assertEqual(status, 200)
-        self.assertIn("RattleTrace", body)
+        self.assertIn("OpenServiceBay", body)
 
     def test_save_and_undo(self):
         before = self.count()
