@@ -3,7 +3,7 @@ import { Elm, bleLine, simulatedLine, simulatedVibration, serialLine } from "./o
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], F = $("#f").elements;
 const E = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const api = async (path, v) => { const r = await fetch(path, v && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(v) }).catch(() => { throw new Error("RattleTrace does not answer. Start it again."); }), j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error), { status: r.status }); return j; };
+const api = async (path, v) => { const r = await fetch(path, v && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(v) }).catch(() => { throw new Error("OpenServiceBay does not answer. Start it again."); }), j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error), { status: r.status }); return j; };
 const [GUIDE, CODES, TR] = await Promise.all(["guide.json", "codes.json", "tr.json"].map((f) => api(f)));
 let lang = navigator.language.startsWith("tr") ? "tr" : "en", L = null, pages = null, lastId, elm = null, latest = {}, history = [], simulated = false, spectrum = null;
 const t = (s) => (lang === "tr" && TR[s]) || s, fmt = (v, b = 1) => v.toLocaleString(lang, { maximumFractionDigits: b });
